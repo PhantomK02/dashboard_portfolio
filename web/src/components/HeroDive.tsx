@@ -115,7 +115,7 @@ export function HeroDive({ lang, progress }: { lang: Lang; progress?: MotionValu
       onPointerLeave={() => {
         pointerRef.current = { x: 0, y: 0 };
       }}
-      className="relative h-[360vh]"
+      className="relative h-[280vh]"
       aria-label="CASE"
     >
       <div className="sticky top-0 h-screen overflow-hidden">
@@ -195,12 +195,12 @@ export function HeroDive({ lang, progress }: { lang: Lang; progress?: MotionValu
 
         {/* Layer 5: title above the core, subtitle below */}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-16">
-          <motion.h1
+          <motion.h2
             style={{ y: titleY, opacity: introOpacity }}
             className="font-brand text-[clamp(56px,12vh,132px)] leading-none font-extralight tracking-[0.14em] text-[var(--fg)]"
           >
             CASE
-          </motion.h1>
+          </motion.h2>
           <div style={{ height: coreSize }} />
           <motion.p
             style={{ y: subtitleY, opacity: introOpacity }}
@@ -239,8 +239,8 @@ export function HeroDive({ lang, progress }: { lang: Lang; progress?: MotionValu
             </p>
             <p className="mx-auto mt-5 max-w-xl border-t border-[var(--line)] pt-4 text-[14px] leading-relaxed text-[var(--dim)]">
               {t(
-                'TARS es un hub de agentes de IA al que hablas por voz o por texto. CASE es su equipo de desarrollo, y también funciona solo, desde Claude Code.',
-                'TARS is a hub of AI agents you talk to by voice or text. CASE is its development team, and it also works on its own, from Claude Code.'
+                'CASE es el sistema de desarrollo de TARS, y también funciona solo, como plugin de Claude Code.',
+                'CASE is TARS’s development system, and it also works on its own, as a Claude Code plugin.'
               )}
             </p>
           </div>

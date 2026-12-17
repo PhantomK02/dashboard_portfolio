@@ -151,7 +151,7 @@ export function ScrollyDemo({ lang }: { lang: Lang }) {
         </div>
       </div>
 
-      <div ref={trackRef} className="relative h-[640vh]">
+      <div ref={trackRef} className="relative h-[480vh]">
         <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col">
           <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-4 pt-4 pb-6 sm:px-6 lg:px-8">
             {/* Progress, by agent */}

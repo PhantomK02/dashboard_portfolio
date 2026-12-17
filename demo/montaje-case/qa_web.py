@@ -1,5 +1,6 @@
-"""Visual & runtime QA for docs/index.html: hero dive, worked example, agents, rules and setup guide,
-desktop 1440x900 (ES) and mobile 390x844 (EN). Screenshots go to docs/_qa_*.png."""
+"""Visual & runtime QA for docs/index.html, the portfolio: opening, TARS (simulated HUD and video), CASE (hero dive,
+worked example, agents, rules, setup guide), projects and contact, desktop 1440x900 (ES) and mobile 390x844 (EN).
+Also checks that the saved CASE landing in docs/case/ loads. Screenshots go to docs/_qa_*.png."""
 import base64
 import json
 import shutil
@@ -43,6 +44,31 @@ def scroll_track(ws, selector: str, pct: float, wait: float = 1.0):
 
 
 def capture_page(ws, prefix: str, wait: float):
+    snap(ws, f"_qa_{prefix}_0_portfolio.png")
+
+    # TARS: header, then the simulated HUD plays the first example on its own once in view;
+    # then the CASE example, chosen by click, and the launch video.
+    eval_js(ws, "document.querySelector('#tars').scrollIntoView({behavior:'instant'}); true;")
+    time.sleep(0.8)
+    snap(ws, f"_qa_{prefix}_0_tars_intro.png")
+    eval_js(ws, "document.querySelector('#tars [data-scenario]').scrollIntoView({block:'center', behavior:'instant'}); true;")
+    time.sleep(4)
+    snap(ws, f"_qa_{prefix}_0_tars_hud_mid.png")
+    wait_for(ws, "document.querySelector('#tars [data-scenario]').dataset.done === 'true'", 40)
+    time.sleep(0.6)
+    snap(ws, f"_qa_{prefix}_0_tars_hud_agenda.png")
+    eval_js(ws, "Array.from(document.querySelectorAll('#tars [data-scenario] button')).at(-1).click(); true;")
+    time.sleep(6)
+    snap(ws, f"_qa_{prefix}_0_tars_hud_case_mid.png")
+    wait_for(ws, "document.querySelector('#tars [data-scenario]').dataset.scenario === 'case' && document.querySelector('#tars [data-scenario]').dataset.done === 'true'", 40)
+    time.sleep(0.6)
+    snap(ws, f"_qa_{prefix}_0_tars_hud_case.png")
+    eval_js(ws, "document.querySelector('#tars video').scrollIntoView({block:'center', behavior:'instant'}); true;")
+    time.sleep(0.8)
+    snap(ws, f"_qa_{prefix}_0_tars_video.png")
+
+    eval_js(ws, "document.querySelector('#case').scrollIntoView({behavior:'instant'}); true;")
+    time.sleep(wait)
     snap(ws, f"_qa_{prefix}_1_hero.png")
 
     # Dive into the core: the rings must stay sharp and uncut while zooming.
@@ -90,9 +116,12 @@ def capture_page(ws, prefix: str, wait: float):
     wait_for(ws, "document.querySelector('[data-chat]')?.dataset.chat === 'done'", 60)
     time.sleep(0.8)
     snap(ws, f"_qa_{prefix}_6_ai_chat.png")
+    eval_js(ws, "document.querySelector('#projects').scrollIntoView({behavior:'instant'}); true;")
+    time.sleep(0.8)
+    snap(ws, f"_qa_{prefix}_7_projects.png")
     eval_js(ws, "window.scrollTo(0, document.body.scrollHeight); true;")
     time.sleep(0.6)
-    snap(ws, f"_qa_{prefix}_7_footer.png")
+    snap(ws, f"_qa_{prefix}_8_contact.png")
 
 
 def wait_for(ws, expr: str, timeout: float):
@@ -171,6 +200,16 @@ def main():
         print(f"canvases={canvases}")
         print(f"ES H1={h1_es!r}")
         print(f"sections={sections}")
+        missing = eval_js(ws, "['top','tars','case','projects','contact'].filter(id => !document.getElementById(id))")
+        if missing:
+            raise SystemExit(f"QA FAILED, missing anchors: {missing}")
+        page_height_vh = eval_js(ws, "Math.round(document.body.scrollHeight / window.innerHeight * 10) / 10")
+        print(f"page_height_screens={page_height_vh}")
+        with urllib.request.urlopen(f"http://127.0.0.1:{hp}/case/index.html", timeout=5) as r:
+            landing = r.read().decode("utf-8", "ignore")
+        if "./assets/" not in landing:
+            raise SystemExit("QA FAILED, docs/case/index.html is not the saved landing")
+        print("case landing snapshot: OK")
         capture_page(ws, "d", 1.3)
 
         # Switch to EN and test mobile 390x844
