@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #03070d;
+  --color-fg: #eaf4f5;
+  --color-dim: #8ca8ac;
+  --color-faint: #557075;
+  --color-line: rgba(180, 235, 235, 0.13);
+  --color-teal: #48e5d4;
+  --color-cyan: #b4f5ee;
+  --color-amber: #f5b14c;
+  --color-danger: #ff6470;
+  --color-ok: #5ee3a1;
+
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Inter Variable", system-ui, sans-serif;
+  /* Wordmark: Oxanium (OFL), a free stand-in for Bropotic's thin rounded-square look. */
+  --font-brand: "Oxanium Variable", "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+
+  --ease-tars: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #03070d;
+  --fg: #eaf4f5;
+  --dim: #8ca8ac;
+  --faint: #557075;
+  --line: rgba(180, 235, 235, 0.13);
+  --teal: #48e5d4;
+  --cyan: #b4f5ee;
+  --amber: #f5b14c;
+  --danger: #ff6470;
+  --ok: #5ee3a1;
+}
+
+html {
+  background-color: #03070d;
+  font-family: var(--font-sans);
+}
+
+body {
+  background-color: #03070d;
+  color: #eaf4f5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Clean architectural surface without heavy drop-shadow card bloat */
+.hud-surface {
+  background-color: #050c14;
+  border: 1px solid rgba(180, 235, 235, 0.13);
+}
+
+@keyframes marquee-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-50% - 0.75rem));
+  }
+}
+
+.animate-marquee {
+  animation: marquee-x 38s linear infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.caret {
+  animation: caret-blink 1s steps(1) infinite;
+}

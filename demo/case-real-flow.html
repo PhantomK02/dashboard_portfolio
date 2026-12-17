@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TARS + CASE · Flujo real completo (con núcleo TARS, Kanban y cierre Inspicado)</title>
+<!-- 38.0s end-to-end real conversation with TARS implementing Apple Pay in Nova Shop:
+     Exact liquid-chrome TARS core -> TARS chat -> PM + live CASE Kanban -> Research + Refuter ->
+     Dev + Code Review -> Git PR #52 + Kanban move -> TARS chat final delivery ->
+     Inspicado cobalt converging ring -> Clean white CASE lockup.
+     Deterministic clock: window.render(t) for t in [0, 38.0]. -->
+<style>
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Clash Grotesk"; src: url("fonts/clash-grotesk-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Clash Grotesk"; src: url("fonts/clash-grotesk-600.woff2") format("woff2"); font-weight: 600; }
+
+:root {
+  --bg: #050a0e;
+  --surface: #0e161e;
+  --surface2: #15202b;
+  --light: #f6f8fb;
+  --white: #f7f8fa;
+  --ink: #0a1016;
+  --fg: #f3f8fb;
+  --dim: #92a7b5;
+  --line: rgba(160, 224, 224, 0.14);
+  --blue: #1557ff;
+  --teal: #2dd4bf;
+  --cyan: #5ef2e6;
+  --lime: #b8f734;
+  --coral: #ff4d4f;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --violet: #8b5cf6;
+  --sans: "General Sans", "Segoe UI", system-ui, sans-serif;
+  --display: "Clash Grotesk", "General Sans", system-ui, sans-serif;
+  --mono: "Cascadia Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: #000; overflow: hidden; }
+body { font: 500 18px/1.4 var(--sans); color: var(--fg); -webkit-font-smoothing: antialiased; }
+
+#stage {
+  position: fixed; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform-origin: 0 0; overflow: hidden;
+  background: var(--bg);
+}
+
+.scene { position: absolute; inset: 0; display: none; overflow: hidden; }
+.scene.on { display: block; }
+
+/* =========================================================
+   PERSISTENT TOP ARCHITECTURE PIPELINE BAR
+   ========================================================= */
+#pipeBar {
+  position: absolute; left: 52px; right: 52px; top: 34px; height: 74px;
+  border-radius: 22px; background: #0d151d; border: 1.5px solid var(--line);
+  padding: 0 24px; display: none; align-items: center; justify-content: space-between;
+  z-index: 50; box-shadow: 0 18px 46px rgba(0,0,0,0.48);
+}
+#pipeBar.on { display: flex; }
+.pipe-brand { display: flex; align-items: center; gap: 12px; font: 600 21px/1 var(--display); letter-spacing: 0.04em; }
+.pipe-brand .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 12px var(--teal); }
+.pipe-steps { display: flex; align-items: center; gap: 9px; }
+.p-node {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 17px; border-radius: 999px;
+  font: 600 14px/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase;
+  background: rgba(255,255,255,0.05); color: var(--dim); border: 1.5px solid transparent;
+}
+.p-node.done { background: rgba(16,185,129,0.16); color: var(--emerald); border-color: rgba(16,185,129,0.35); }
+.p-node.active { background: var(--lime); color: var(--ink); box-shadow: 0 0 24px rgba(184,247,52,0.4); transform: scale(1.06); }
+.p-node.active.coral { background: var(--coral); color: #fff; box-shadow: 0 0 24px rgba(255,77,79,0.45); }
+.p-arr { color: rgba(255,255,255,0.28); font-weight: 700; }
+.pipe-proj { font: 600 15px/1 var(--mono); color: var(--cyan); padding: 9px 16px; border-radius: 999px; background: rgba(45,212,191,0.12); border: 1px solid rgba(45,212,191,0.3); }
+
+/* =========================================================
+   SCENE 0 (0.0 - 4.0s): REAL LIQUID-CHROME TARS CORE -> ZOOM IN
+   ========================================================= */
+#s0 {
+  background:
+    linear-gradient(rgba(94,242,230,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(94,242,230,0.03) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, #091d22 0%, #04090d 70%);
+  background-size: 48px 48px, 48px 48px, auto;
+}
+#s0-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+#s0-pill {
+  position: absolute; left: 50%; top: 78px; transform: translateX(-50%);
+  padding: 11px 24px; border-radius: 999px;
+  background: rgba(8,22,26,0.82); border: 1px solid rgba(94,242,230,0.35);
+  font: 600 16px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan);
+}
+#s0-title {
+  position: absolute; left: 0; right: 0; bottom: 84px; text-align: center;
+  font: 600 46px/1.1 var(--display); letter-spacing: -0.02em; color: #f3f9fb;
+}
+#s0-flash {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 50%, #d8fff9 0%, #2dd4bf 45%, transparent 75%);
+  opacity: 0;
+}
+
+/* =========================================================
+   SCENE 1 (4.0 - 9.0s) & SCENE 6 (28.5 - 32.5s): TARS HUD CHAT WITH LIVE CORE
+   ========================================================= */
+.tars-hud-scene {
+  background:
+    linear-gradient(rgba(94,242,230,0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(94,242,230,0.028) 1px, transparent 1px),
+    radial-gradient(circle at 26% 50%, #0b242a 0%, #050a0e 66%);
+  background-size: 48px 48px, 48px 48px, auto;
+  padding: 86px 72px;
+}
+.tars-hud-scene.on { display: grid; grid-template-columns: 560px 1fr; gap: 48px; align-items: center; }
+
+.hud-core-col {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+}
+.hud-core-col canvas { width: 480px; height: 480px; }
+.hud-state-pill {
+  padding: 10px 22px; border-radius: 999px;
+  background: rgba(45,212,191,0.12); border: 1px solid rgba(45,212,191,0.4);
+  font: 600 16px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan);
+}
+
+.hud-chat-box {
+  border-radius: 32px; background: rgba(14, 24, 32, 0.92);
+  border: 1.5px solid rgba(94, 242, 230, 0.24);
+  box-shadow: 0 36px 90px rgba(0,0,0,0.58);
+  padding: 40px 44px; display: flex; flex-direction: column; gap: 26px;
+}
+.hud-chat-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 18px; border-bottom: 1px solid var(--line);
+}
+.hud-chat-head .b { font: 600 28px/1 var(--display); letter-spacing: 0.06em; }
+.hud-chat-head .s { font: 600 14px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal); }
+.msg-u {
+  align-self: flex-end; max-width: 88%;
+  padding: 22px 28px; border-radius: 24px 24px 6px 24px;
+  background: rgba(45, 212, 191, 0.18); border: 1.5px solid rgba(94, 242, 230, 0.45);
+  font: 600 30px/1.28 var(--display); color: #ffffff;
+}
+.msg-t {
+  align-self: flex-start; max-width: 94%;
+  padding: 24px 28px; border-radius: 24px 24px 24px 6px;
+  background: rgba(255,255,255,0.055); border: 1.5px solid rgba(255,255,255,0.12);
+  font: 500 25px/1.4 var(--sans); color: #e8f4f6;
+}
+.msg-t .who { font: 700 14px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); margin-bottom: 10px; }
+.msg-t strong { color: #ffffff; font-weight: 700; }
+
+/* =========================================================
+   SCENES 2-5 (9.0 - 28.5s): BEHIND THE SCENES + LIVE KANBAN & FILES
+   ========================================================= */
+.bts-scene {
+  background: radial-gradient(circle at 18% 20%, #0f1c26 0%, #060a0e 70%);
+  padding: 140px 52px 52px;
+}
+.bts-scene.on { display: grid; grid-template-columns: 900px 1fr; gap: 34px; align-items: stretch; }
+
+.agent-panel {
+  border-radius: 28px; background: var(--surface); border: 1.5px solid var(--line);
+  padding: 34px 38px; display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 28px 70px rgba(0,0,0,0.45);
+}
+.ap-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.ap-role { display: flex; align-items: center; gap: 15px; }
+.ap-badge { padding: 10px 18px; border-radius: 13px; font: 700 19px/1 var(--mono); }
+.ap-title { font: 600 32px/1.08 var(--display); }
+.ap-sub { font: 500 17px/1.2 var(--sans); color: var(--dim); margin-top: 3px; }
+.model-tag { padding: 8px 15px; border-radius: 999px; font: 600 13px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; background: rgba(255,255,255,0.07); color: var(--dim); border: 1px solid var(--line); }
+
+.ap-feed { display: flex; flex-direction: column; gap: 18px; flex: 1; justify-content: center; padding: 14px 0; }
+.log-bubble {
+  padding: 22px 26px; border-radius: 20px; background: var(--surface2); border: 1.5px solid var(--line);
+  font: 500 23px/1.38 var(--sans); color: var(--fg);
+}
+.log-bubble .tag { font: 700 13px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+.log-bubble.coral { background: rgba(255,77,79,0.12); border-color: rgba(255,77,79,0.55); }
+.log-bubble.ok { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.5); }
+.log-bubble.lime { background: rgba(184,247,52,0.12); border-color: rgba(184,247,52,0.5); }
+
+.ap-foot {
+  padding: 16px 22px; border-radius: 16px; background: rgba(0,0,0,0.28); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; font: 600 17px/1 var(--sans); color: var(--dim);
+}
+
+/* Right Panel: CASE KANBAN BOARD + LIVE FILES */
+.case-panel {
+  border-radius: 28px; background: var(--light); color: var(--ink);
+  padding: 30px 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  box-shadow: 0 28px 70px rgba(0,0,0,0.45);
+}
+.cp-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1.5px solid #e2e8f0; }
+.cp-title { font: 600 28px/1.1 var(--display); }
+.cp-path { font: 600 14px/1 var(--mono); color: var(--blue); background: #e0ecff; padding: 7px 13px; border-radius: 999px; }
+
+/* Kanban Board */
+.kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; position: relative; }
+.k-col {
+  border-radius: 20px; background: #eaf0f6; padding: 16px 14px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.k-col-h {
+  display: flex; align-items: center; justify-content: space-between;
+  font: 700 13px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: #475569;
+  padding: 2px 4px 6px;
+}
+.k-card {
+  border-radius: 16px; background: #ffffff; padding: 16px;
+  border: 1.5px solid #dbe4ee; box-shadow: 0 6px 16px rgba(10,16,22,0.05);
+}
+.k-card.hero {
+  border: 2px solid var(--blue); background: #f0f6ff;
+  box-shadow: 0 14px 32px rgba(21,87,255,0.18);
+}
+.k-card.review {
+  border: 2px solid var(--amber); background: #fffbeb;
+  box-shadow: 0 14px 32px rgba(245,158,11,0.2);
+}
+.k-id { font: 700 13px/1 var(--mono); color: var(--blue); }
+.k-name { font: 600 18px/1.2 var(--display); margin-top: 6px; color: var(--ink); }
+.k-meta { font: 500 14px/1.2 var(--sans); color: #64748b; margin-top: 8px; display: flex; justify-content: space-between; }
+
+/* Folder list rows */
+.fp-list { display: flex; flex-direction: column; gap: 14px; flex: 1; justify-content: center; }
+.fp-row {
+  padding: 18px 20px; border-radius: 18px; background: #ffffff; border: 1.5px solid #e2e8f0;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+.fp-row.hi { border-color: var(--blue); background: #f0f6ff; }
+.fp-row.ok { border-color: var(--emerald); background: #ecfdf5; }
+.fp-row.coral { border-color: var(--coral); background: #fff1f2; }
+.fp-file { font: 600 18px/1.2 var(--mono); color: var(--ink); }
+.fp-desc { font: 500 15px/1.2 var(--sans); color: #526577; margin-top: 4px; }
+.st { padding: 7px 13px; border-radius: 999px; font: 700 13px/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.bar-bg { height: 14px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 12px; }
+.bar-fg { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--emerald)); border-radius: 999px; }
+
+/* =========================================================
+   SCENE 7 (32.5 - 35.5s): INSPICADO ELECTRIC COBALT CONVERGING RING (25-27.5s!)
+   ========================================================= */
+#s7 { background: var(--blue); color: #ffffff; }
+#s7.on { display: flex; align-items: center; justify-content: center; text-align: center; }
+#s7-txt { position: relative; z-index: 20; font: 600 112px/0.98 var(--display); letter-spacing: -0.03em; }
+.ring-card {
+  position: absolute; left: 50%; top: 50%; width: 190px; height: 235px; border-radius: 24px;
+  padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+  font: 600 22px/1.1 var(--display); box-shadow: 0 24px 55px rgba(0,0,0,0.32);
+}
+
+/* =========================================================
+   SCENE 8 (35.5 - 38.0s): INSPICADO CLEAN WHITE LOCKUP (27.5-30s!)
+   ========================================================= */
+#s8 { background: var(--white); color: var(--ink); }
+#s8.on { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#s8-emblem {
+  width: 180px; height: 180px; border-radius: 46px; overflow: hidden;
+  background: #050d11; box-shadow: 0 24px 55px rgba(21,87,255,0.24); margin-bottom: 24px;
+}
+#s8-emblem canvas { width: 180px; height: 180px; }
+#s8-logo { font: 600 164px/0.9 var(--display); letter-spacing: -0.04em; color: var(--ink); }
+#s8-url { margin-top: 18px; font: 600 30px/1.2 var(--sans); color: var(--blue); }
+
+#controls {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-radius: 999px;
+  background: rgba(10,16,22,0.92); border: 1px solid rgba(255,255,255,0.22);
+  z-index: 999; font: 500 14px/1 var(--sans); color: #fff;
+}
+#controls button { background: var(--lime); color: var(--ink); border: 0; border-radius: 999px; padding: 7px 15px; font: 600 13px/1 var(--sans); cursor: pointer; }
+#controls input[type="range"] { width: 280px; accent-color: var(--lime); cursor: pointer; }
+body.rec #controls { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- Persistent Top Architecture Pipeline Bar -->
+  <div id="pipeBar">
+    <div class="pipe-brand"><span class="dot"></span>DETRÁS DE TARS · CASE</div>
+    <div class="pipe-steps">
+      <span class="p-node" id="pn-0">1. PM</span><span class="p-arr">→</span>
+      <span class="p-node" id="pn-1">2. Research</span><span class="p-arr">→</span>
+      <span class="p-node" id="pn-2">3. Refuter</span><span class="p-arr">→</span>
+      <span class="p-node" id="pn-3">4. Dev</span><span class="p-arr">→</span>
+      <span class="p-node" id="pn-4">5. Review</span><span class="p-arr">→</span>
+      <span class="p-node" id="pn-5">6. Git</span>
+    </div>
+    <span class="pipe-proj">nova-shop · SHOP-014</span>
+  </div>
+
+  <!-- SCENE 0 (0.0 - 4.0s): REAL LIQUID-CHROME TARS CORE -> ZOOM IN -->
+  <section class="scene" id="s0">
+    <canvas id="s0-canvas" width="1920" height="1080"></canvas>
+    <div id="s0-pill">● TARS · Núcleo activo</div>
+    <div id="s0-title">Una conversación con TARS. Un equipo completo detrás.</div>
+    <div id="s0-flash"></div>
+  </section>
+
+  <!-- SCENE 1 (4.0 - 9.0s): REAL TARS HUD CHAT -->
+  <section class="scene tars-hud-scene" id="s1">
+    <div class="hud-core-col">
+      <canvas id="s1-core" width="480" height="480"></canvas>
+      <span class="hud-state-pill" id="s1-state">Escuchando · TARS</span>
+    </div>
+    <div class="hud-chat-box">
+      <div class="hud-chat-head"><span class="b">TARS</span><span class="s">● Conectado a CASE · nova-shop</span></div>
+      <div class="msg-u" id="s1-u"></div>
+      <div class="msg-t" id="s1-t" style="opacity:0">
+        <div class="who">TARS · Orquestador</div>
+        Recibido. Lanzo el flujo de <strong>CASE</strong> en <strong>nova-shop</strong>: planificación, investigación, refutación cruzada, código, revisión y PR.
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2 (9.0 - 13.5s): [PM] + LIVE CASE KANBAN BOARD -->
+  <section class="scene bts-scene" id="s2">
+    <div class="agent-panel">
+      <div class="ap-head">
+        <div class="ap-role">
+          <span class="ap-badge" style="background:#1557ff;color:#fff">[PM]</span>
+          <div><div class="ap-title">Coordinador del proyecto</div><div class="ap-sub">Organiza el Kanban · Nunca toca código</div></div>
+        </div>
+        <span class="model-tag">Paso 1 · PM</span>
+      </div>
+      <div class="ap-feed">
+        <div class="log-bubble" id="s2-b1">
+          <div class="tag" style="color:#60a5fa">[PM] → Crea SHOP-014 en CASE</div>
+          «Defino objetivo, criterios de aceptación y enlazo <strong>nova-shop-web</strong>.»
+        </div>
+        <div class="log-bubble lime" id="s2-b2">
+          <div class="tag" style="color:var(--lime)">[PM] → Mueve a En curso y delega</div>
+          «Paso la investigación técnica a <strong>Research</strong> antes de programar.»
+        </div>
+      </div>
+      <div class="ap-foot"><span>Separación de poderes: PM coordina, nunca programa</span><span style="color:var(--lime)">Kanban actualizado ✓</span></div>
+    </div>
+
+    <div class="case-panel">
+      <div class="cp-head"><div class="cp-title">Vista CASE · Kanban</div><span class="cp-path">nova-shop</span></div>
+      <div class="kanban">
+        <div class="k-col">
+          <div class="k-col-h"><span>Backlog</span><span>1</span></div>
+          <div class="k-card" id="k-b1">
+            <div class="k-id">SHOP-015</div>
+            <div class="k-name">Métricas de conversión</div>
+            <div class="k-meta"><span>PM</span><span>Media</span></div>
+          </div>
+          <div class="k-card hero" id="k-14-back">
+            <div class="k-id">SHOP-014</div>
+            <div class="k-name">Apple Pay en checkout</div>
+            <div class="k-meta"><span>PM</span><span>Alta</span></div>
+          </div>
+        </div>
+        <div class="k-col">
+          <div class="k-col-h"><span style="color:var(--blue)">En curso</span><span id="k-cnt-ip">0</span></div>
+          <div class="k-card hero" id="k-14-ip" style="opacity:0">
+            <div class="k-id">SHOP-014</div>
+            <div class="k-name">Apple Pay en checkout</div>
+            <div class="k-meta"><span style="color:var(--blue);font-weight:700">Research ●</span><span>Alta</span></div>
+          </div>
+        </div>
+        <div class="k-col">
+          <div class="k-col-h"><span style="color:var(--emerald)">Lista</span><span>1</span></div>
+          <div class="k-card">
+            <div class="k-id" style="color:var(--emerald)">SHOP-013</div>
+            <div class="k-name">Checkout rápido móvil</div>
+            <div class="k-meta"><span>Cerrada</span><span>✓</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3 (13.5 - 19.0s): [RESEARCH] -> [REFUTE · OTRA IA] -->
+  <section class="scene bts-scene" id="s3">
+    <div class="agent-panel">
+      <div class="ap-head">
+        <div class="ap-role">
+          <span class="ap-badge" id="s3-badge" style="background:#8b5cf6;color:#fff">[RESEARCH]</span>
+          <div><div class="ap-title">Investigación + Refutación cruzada</div><div class="ap-sub">Otra familia de IA ataca cada propuesta con pruebas</div></div>
+        </div>
+        <span class="model-tag" style="color:var(--lime)">Claude ↔ Gemini</span>
+      </div>
+      <div class="ap-feed">
+        <div class="log-bubble" id="s3-b1">
+          <div class="tag" style="color:#a78bfa">[RESEARCH] · 3 fuentes verificadas</div>
+          «Usar <strong>Stripe Payment Request API</strong>: cubre Apple Pay con una integración limpia.»
+        </div>
+        <div class="log-bubble coral" id="s3-b2">
+          <div class="tag" style="color:var(--coral)">[REFUTE · Otra IA] · Fallo detectado</div>
+          «Falta el archivo <strong>apple-developer-merchantid</strong>. Sin él, Safari bloquea el botón.»
+        </div>
+        <div class="log-bubble ok" id="s3-b3">
+          <div class="tag" style="color:var(--emerald)">[RESEARCH] · Decisión blindada</div>
+          «Aceptado. Añado la verificación de dominio Safari antes de escribir código.»
+        </div>
+      </div>
+      <div class="ap-foot"><span>Doble familia de modelos = cero puntos ciegos</span><span style="color:var(--emerald)">Spec validada ✓</span></div>
+    </div>
+
+    <div class="case-panel">
+      <div class="cp-head"><div class="cp-title">Carpeta CASE · Research</div><span class="cp-path">research/</span></div>
+      <div class="fp-list">
+        <div class="fp-row hi">
+          <div><div class="fp-file">2026-12-14-apple-pay.md</div><div class="fp-desc">Comparativa con 3 fuentes oficiales</div></div>
+          <span class="st" style="background:#ede9fe;color:#6d28d9">Final</span>
+        </div>
+        <div class="fp-row coral" id="s3-f2">
+          <div><div class="fp-file">apple-pay-refutation.md</div><div class="fp-desc">Ronda 1: bug de Safari detectado</div></div>
+          <span class="st" id="s3-fst" style="background:#ffe4e6;color:#be123c">Objeción</span>
+        </div>
+        <div class="fp-row ok" id="s3-f3">
+          <div><div class="fp-file">tasks/SHOP-014-apple-pay.md</div><div class="fp-desc">Spec blindada con verificación Safari</div></div>
+          <span class="st" style="background:#dcfce7;color:#15803d">Ready ✓</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 4 (19.0 - 24.0s): [DEV] + [CODE-REVIEW · OTRA IA] -->
+  <section class="scene bts-scene" id="s4">
+    <div class="agent-panel">
+      <div class="ap-head">
+        <div class="ap-role">
+          <span class="ap-badge" id="s4-badge" style="background:#10b981;color:#052e16">[DEV]</span>
+          <div><div class="ap-title">Desarrollador + Revisor independiente</div><div class="ap-sub">Implementa con tests y otra IA audita con ojos frescos</div></div>
+        </div>
+        <span class="model-tag" style="color:var(--emerald)">Contexto limpio</span>
+      </div>
+      <div class="ap-feed">
+        <div class="log-bubble" id="s4-b1">
+          <div class="tag" style="color:var(--emerald)">[DEV] · Código + pruebas en nova-shop-web</div>
+          «Implementados <strong>ApplePayButton.tsx</strong> y <strong>.well-known/apple-pay</strong>. <strong>32 / 32 tests en verde</strong>.»
+        </div>
+        <div class="log-bubble ok" id="s4-b2">
+          <div class="tag" style="color:var(--amber)">[CODE-REVIEW · Otra familia IA]</div>
+          «Reviso el diff con ojos frescos: sin secretos, sin regresiones, <strong>0 bloqueos. Aprobado ✓</strong>»
+        </div>
+      </div>
+      <div class="ap-foot"><span>Quien revisa el código nunca es quien lo escribió</span><span style="color:var(--emerald)">Review OK ✓</span></div>
+    </div>
+
+    <div class="case-panel">
+      <div class="cp-head"><div class="cp-title">Repo + Verificación</div><span class="cp-path">nova-shop-web</span></div>
+      <div class="fp-list">
+        <div class="fp-row ok">
+          <div><div class="fp-file">src/ApplePayButton.tsx</div><div class="fp-desc">Botón nativo + fallback automático</div></div>
+          <span class="st" style="background:#dcfce7;color:#15803d">+84 líneas</span>
+        </div>
+        <div class="fp-row ok">
+          <div><div class="fp-file">.well-known/apple-pay</div><div class="fp-desc">Verificación Safari (Refuter)</div></div>
+          <span class="st" style="background:#dcfce7;color:#15803d">Verificado ✓</span>
+        </div>
+        <div class="fp-row hi" style="flex-direction:column;align-items:stretch">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="fp-file">vitest run</span>
+            <span id="s4-tcnt" style="font:700 22px/1 var(--display);color:#047857">0 / 32</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fg" id="s4-bar"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5 (24.0 - 28.5s): [GIT] ABRE PR #52 + KANBAN EN REVISIÓN -->
+  <section class="scene bts-scene" id="s5">
+    <div class="agent-panel">
+      <div class="ap-head">
+        <div class="ap-role">
+          <span class="ap-badge" style="background:#b8f734;color:#0a1016">[GIT]</span>
+          <div><div class="ap-title">Gestor de Git</div><div class="ap-sub">Entrega limpia · Solo tú fusionas y cierras</div></div>
+        </div>
+        <span class="model-tag" style="color:var(--lime)">Paso 6 · Entrega</span>
+      </div>
+      <div class="ap-feed">
+        <div class="log-bubble lime" id="s5-b1">
+          <div class="tag" style="color:var(--lime)">[GIT] · Rama feat/apple-pay</div>
+          «Commit limpio sin firmas de IA ni secretos. <strong>PR #52 abierta</strong> en GitHub.»
+        </div>
+        <div class="log-bubble" id="s5-b2">
+          <div class="tag" style="color:#60a5fa">[PM] · Estado y diario</div>
+          «<strong>SHOP-014</strong> pasa a <strong>En revisión</strong> en el Kanban y queda registrada en el diario.»
+        </div>
+      </div>
+      <div class="ap-foot"><span>Regla CASE: solo el humano mueve una tarea a done</span><span style="color:var(--lime)">PR #52 abierta ✓</span></div>
+    </div>
+
+    <div class="case-panel">
+      <div class="cp-head"><div class="cp-title">Vista CASE · Kanban</div><span class="cp-path">nova-shop</span></div>
+      <div class="kanban">
+        <div class="k-col">
+          <div class="k-col-h"><span>En curso</span><span>0</span></div>
+          <div class="k-card hero" id="k5-ip">
+            <div class="k-id">SHOP-014</div>
+            <div class="k-name">Apple Pay en checkout</div>
+            <div class="k-meta"><span>Dev ✓</span><span>32/32</span></div>
+          </div>
+        </div>
+        <div class="k-col">
+          <div class="k-col-h"><span style="color:#b45309">En revisión</span><span id="k5-cnt">1</span></div>
+          <div class="k-card review" id="k5-rev" style="opacity:0">
+            <div class="k-id" style="color:#b45309">SHOP-014 · PR #52</div>
+            <div class="k-name">Apple Pay en checkout</div>
+            <div class="k-meta"><span style="color:#047857;font-weight:700">Review OK ✓</span><span>Tu OK</span></div>
+          </div>
+        </div>
+        <div class="k-col">
+          <div class="k-col-h"><span style="color:var(--emerald)">Lista</span><span>1</span></div>
+          <div class="k-card">
+            <div class="k-id" style="color:var(--emerald)">SHOP-013</div>
+            <div class="k-name">Checkout rápido móvil</div>
+            <div class="k-meta"><span>Cerrada</span><span>✓</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 6 (28.5 - 32.5s): BACK TO TARS HUD CHAT — DELIVERY READY -->
+  <section class="scene tars-hud-scene" id="s6">
+    <div class="hud-core-col">
+      <canvas id="s6-core" width="480" height="480"></canvas>
+      <span class="hud-state-pill" style="color:var(--emerald);border-color:rgba(16,185,129,0.5)">Entrega lista · TARS</span>
+    </div>
+    <div class="hud-chat-box" id="s6-box">
+      <div class="hud-chat-head"><span class="b">TARS</span><span class="s" style="color:var(--emerald)">● PR #52 lista para tu aprobación</span></div>
+      <div class="msg-t">
+        <div class="who" style="color:var(--emerald)">TARS · Resumen de CASE</div>
+        Listo. <strong>PR #52 · Apple Pay en Nova Shop</strong> abierta:<br>
+        • Bug de dominio Safari cazado por el Refutador antes de programar<br>
+        • <strong>32 / 32 tests en verde</strong> · Code Review independiente sin bloqueos
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px">
+        <span style="font:600 18px/1 var(--sans);color:var(--dim)">Kanban, informes y diario actualizados en local ✓</span>
+        <span style="padding:16px 30px;border-radius:16px;background:var(--lime);color:var(--ink);font:700 21px/1 var(--display);box-shadow:0 12px 30px rgba(184,247,52,0.35)">Aprobar PR #52 ✓</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 7 (32.5 - 35.5s): INSPICADO ELECTRIC COBALT CONVERGING RING (25-27.5s!) -->
+  <section class="scene" id="s7">
+    <div id="s7-ring"></div>
+    <div id="s7-txt">tu equipo de IA,<br><span style="color:var(--lime)">con criterio y orden.</span></div>
+  </section>
+
+  <!-- SCENE 8 (35.5 - 38.0s): INSPICADO CLEAN WHITE LOCKUP (27.5-30s!) -->
+  <section class="scene" id="s8">
+    <div id="s8-emblem"><canvas id="s8-core" width="180" height="180"></canvas></div>
+    <div id="s8-logo">CASE</div>
+    <div id="s8-url">El sistema de agentes con criterio · Ecosistema TARS</div>
+  </section>
+</div>
+
+<div id="controls">
+  <button id="playBtn">Pausa</button>
+  <input id="scrub" type="range" min="0" max="38" step="0.033" value="0">
+  <span id="timeTxt">00.0s / 38.0s</span>
+</div>
+
+<script>
+"use strict";
+
+const DURATION = 38.0;
+window.DURATION = DURATION;
+
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOut = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+function spring(dt, freq = 15, damp = 6.8) { return dt <= 0 ? 0 : 1 - Math.exp(-damp * dt) * Math.cos(freq * dt); }
+
+// ---------------------------------------------------------------- REAL LIQUID-CHROME TARS CORE RENDERER
+// Faithful to the user's screenshot: teal/silver liquid-chrome orb with two dramatic horizon reflection
+// crescents, floating teal particle halo, fine concentric glowing cyan arcs, and outer radial ticks.
+let seed = 23;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const HALO_PTS = Array.from({ length: 160 }, () => {
+  const a = rand() * Math.PI * 2;
+  const r = 1.06 + rand() * 0.42;
+  return [a, r, 0.8 + rand() * 1.6, rand() * Math.PI * 2];
+});
+
+function drawRealTarsCore(canvas, t, zoom = 1.0, energy = 0.25) {
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+  ctx.clearRect(0, 0, w, h);
+  const R = Math.min(w, h) * 0.165 * zoom;
+
+  // Ambient teal glow behind sphere
+  const bg = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 2.9);
+  bg.addColorStop(0, `rgba(45, 220, 212, ${(0.28 + energy * 0.18).toFixed(3)})`);
+  bg.addColorStop(0.55, "rgba(12, 70, 78, 0.12)");
+  bg.addColorStop(1, "rgba(5, 10, 14, 0)");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Outer radial tick marks (longer in upper-left arc, matching user's screenshot!)
+  const tickR = R * 2.38;
+  for (let i = 0; i < 96; i++) {
+    const a = (i / 96) * Math.PI * 2 - t * 0.08;
+    const normA = ((a + Math.PI * 20) % (Math.PI * 2));
+    const upperLeft = Math.max(0, Math.cos(normA - Math.PI * 1.28));
+    const len = R * (0.06 + Math.pow(upperLeft, 2.2) * 0.34 + Math.abs(Math.sin(i * 0.7 + t * 3)) * 0.04 * energy);
+    ctx.strokeStyle = `rgba(110, 245, 238, ${(0.22 + upperLeft * 0.55).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1, R * 0.011);
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * tickR, cy + Math.sin(a) * tickR);
+    ctx.lineTo(cx + Math.cos(a) * (tickR + len), cy + Math.sin(a) * (tickR + len));
+    ctx.stroke();
+  }
+
+  // Fine concentric circular tracks + bright glowing cyan segmented arcs
+  const tracks = [
+    { r: 1.62, dir: 0.55, segs: [[0.1, 1.35], [2.4, 3.65], [4.4, 5.45]], w: 0.022 },
+    { r: 1.92, dir: -0.38, segs: [[0.8, 1.1], [2.9, 3.15], [4.9, 5.2]], w: 0.028 },
+    { r: 2.16, dir: 0.28, segs: [[1.4, 2.45], [4.1, 4.95]], w: 0.018 },
+  ];
+  for (const tr of tracks) {
+    ctx.strokeStyle = "rgba(110, 235, 230, 0.16)";
+    ctx.lineWidth = Math.max(1, R * 0.008);
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * tr.r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.strokeStyle = "#67f7ee";
+    ctx.shadowColor = "#3fd9c9";
+    ctx.shadowBlur = Math.max(6, R * 0.12);
+    ctx.lineWidth = Math.max(1.5, R * tr.w);
+    ctx.lineCap = "round";
+    for (const [a0, a1] of tr.segs) {
+      const rot = t * tr.dir * (1 + energy * 0.8);
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * tr.r, a0 + rot, a1 + rot);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Floating particle halo around the sphere
+  for (const [a0, rr, sz, ph] of HALO_PTS) {
+    const a = a0 + t * 0.18;
+    const wob = 1 + Math.sin(t * 2.5 + ph) * 0.03;
+    const px = cx + Math.cos(a) * R * rr * wob;
+    const py = cy + Math.sin(a) * R * rr * wob;
+    ctx.fillStyle = `rgba(110, 245, 238, ${(0.22 + 0.45 * Math.abs(Math.sin(t * 1.8 + ph))).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(px, py, Math.max(0.8, sz * (R / 150)), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Central Iridescent Liquid-Chrome Orb (matching user's screenshot!)
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.closePath();
+
+  // Base metallic teal/cyan sphere gradient
+  const baseG = ctx.createRadialGradient(-R * 0.25, -R * 0.25, R * 0.06, 0, 0, R);
+  baseG.addColorStop(0.0, "#d6fffc");
+  baseG.addColorStop(0.28, "#3fd9c9");
+  baseG.addColorStop(0.62, "#0b525a");
+  baseG.addColorStop(0.88, "#052228");
+  baseG.addColorStop(1.0, "#79f7ee");
+  ctx.fillStyle = baseG;
+  ctx.shadowColor = "rgba(63, 217, 201, 0.5)";
+  ctx.shadowBlur = R * 0.25;
+  ctx.fill();
+
+  ctx.clip();
+  ctx.shadowBlur = 0;
+
+  // Liquid chrome animated environment reflection bands (upper-right & lower-left iridescent rings!)
+  const driftX = Math.sin(t * 0.9) * R * 0.12;
+  const driftY = Math.cos(t * 0.7) * R * 0.08;
+
+  // Upper-right chrome horizon loop
+  ctx.save();
+  ctx.translate(R * 0.34 + driftX, -R * 0.36 + driftY);
+  ctx.rotate(0.18 + Math.sin(t * 0.6) * 0.08);
+  const c1 = ctx.createRadialGradient(0, 0, R * 0.05, 0, 0, R * 0.62);
+  c1.addColorStop(0.0, "#ffffff");
+  c1.addColorStop(0.32, "#f2ffaa");
+  c1.addColorStop(0.50, "#1d4ed8");
+  c1.addColorStop(0.68, "#041216");
+  c1.addColorStop(0.84, "#a8f8f2");
+  c1.addColorStop(1.0, "rgba(10,45,52,0)");
+  ctx.fillStyle = c1;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, R * 0.66, R * 0.24, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Lower-left chrome reflection bowl
+  ctx.save();
+  ctx.translate(-R * 0.22 - driftX, R * 0.56 - driftY);
+  ctx.rotate(0.25 - Math.cos(t * 0.5) * 0.07);
+  const c2 = ctx.createRadialGradient(0, 0, R * 0.08, 0, 0, R * 0.92);
+  c2.addColorStop(0.0, "#ffffff");
+  c2.addColorStop(0.20, "#38bdf8");
+  c2.addColorStop(0.34, "#06181e");
+  c2.addColorStop(0.64, "#0c5e63");
+  c2.addColorStop(0.78, "#ffffff");
+  c2.addColorStop(0.88, "#07181d");
+  c2.addColorStop(1.0, "rgba(0,0,0,0)");
+  ctx.fillStyle = c2;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, R * 0.96, R * 0.62, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Crisp center specular glint
+  const gl = ctx.createRadialGradient(R * 0.06, R * 0.02, 0, R * 0.06, R * 0.02, R * 0.34);
+  gl.addColorStop(0, "rgba(255,255,255,0.85)");
+  gl.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = gl;
+  ctx.beginPath();
+  ctx.arc(R * 0.06, R * 0.02, R * 0.34, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// Populate Inspicado Scene 7 converging ring cards (exact 25-27.5s style!)
+const RING_DATA = [
+  ["PM", "#0a1016", "#b8f734", "Sin código"],
+  ["Research", "#ffffff", "#0a1016", "Fuentes reales"],
+  ["Refuter", "#ff4d4f", "#ffffff", "Otra IA ⚡"],
+  ["Dev", "#10b981", "#ffffff", "32/32 OK"],
+  ["Review", "#f59e0b", "#0a1016", "Ojos frescos"],
+  ["Git", "#ffffff", "#1557ff", "PR #52"],
+  ["Kanban", "#b8f734", "#0a1016", "En vivo"],
+  ["Briefing", "#0a1016", "#ffffff", "Día cerrado"],
+];
+const s7Ring = $("#s7-ring");
+RING_DATA.forEach(([name, bg, fg, sub], i) => {
+  const el = document.createElement("div");
+  el.className = "ring-card"; el.id = `rc-${i}`;
+  el.style.background = bg; el.style.color = fg;
+  el.innerHTML = `<span>${name}</span><span style="font-size:17px;opacity:0.85">${sub}</span>`;
+  s7Ring.appendChild(el);
+});
+
+function setActive(id) {
+  for (let i = 0; i <= 8; i++) $(`#s${i}`).classList.toggle("on", `#s${i}` === id);
+}
+function setPipe(activeIdx, isCoral = false) {
+  const show = activeIdx >= 0;
+  $("#pipeBar").classList.toggle("on", show);
+  if (!show) return;
+  for (let i = 0; i < 6; i++) {
+    const el = $(`#pn-${i}`);
+    el.className = "p-node" + (i < activeIdx ? " done" : i === activeIdx ? (" active" + (isCoral ? " coral" : "")) : "");
+  }
+}
+function pop(id, dt) {
+  const s = spring(dt, 15, 6.6);
+  const el = $(id);
+  el.style.opacity = clamp(dt * 6).toFixed(3);
+  el.style.transform = `translateY(${lerp(24, 0, s).toFixed(1)}px) scale(${lerp(0.96, 1, s).toFixed(4)})`;
+}
+
+// ---------------------------------------------------------------- Master Render (38.0s)
+function render(t) {
+  t = clamp(t, 0, DURATION);
+
+  if (t < 4.0) {
+    // SCENE 0: Real Liquid-Chrome TARS Core -> Zoom-In
+    setActive("#s0"); setPipe(-1);
+    const diveK = easeInOut(clamp((t - 2.3) / 1.4));
+    const zoom = 1.0 + Math.pow(diveK, 2.3) * 5.2;
+    drawRealTarsCore($("#s0-canvas"), t, zoom, 0.2 + diveK * 0.9);
+    const uiOut = 1 - easeOut(clamp((t - 2.2) / 0.4));
+    $("#s0-pill").style.opacity = uiOut.toFixed(3);
+    $("#s0-title").style.opacity = uiOut.toFixed(3);
+    $("#s0-flash").style.opacity = Math.sin(clamp((t - 3.0) / 1.0) * Math.PI).toFixed(3);
+
+  } else if (t < 9.0) {
+    // SCENE 1: Real TARS HUD Chat
+    setActive("#s1"); setPipe(-1);
+    const lt = t - 4.0;
+    drawRealTarsCore($("#s1-core"), t, 1.15, lt < 2.2 ? 0.45 : 0.75);
+    $("#s1-state").textContent = lt < 2.2 ? "Escuchando · TARS" : "Delegando en CASE · TARS";
+    const q = "«TARS, añade Apple Pay al checkout de Nova Shop y abre una PR.»";
+    const n = Math.floor(q.length * clamp(lt / 1.9));
+    $("#s1-u").textContent = q.slice(0, n) + (n < q.length ? "▍" : "");
+    pop("#s1-t", lt - 2.3);
+
+  } else if (t < 13.5) {
+    // SCENE 2: [PM] + Live CASE Kanban Board (SHOP-014 moves Backlog -> En curso)
+    setActive("#s2"); setPipe(0);
+    const lt = t - 9.0;
+    pop("#s2-b1", lt);
+    pop("#s2-b2", lt - 1.6);
+    const moved = lt >= 2.0;
+    $("#k-14-back").style.opacity = moved ? "0.22" : "1";
+    $("#k-14-ip").style.opacity = clamp((lt - 2.0) * 6).toFixed(3);
+    $("#k-14-ip").style.transform = `translateX(${lerp(-180, 0, spring(lt - 2.0, 14, 6.6)).toFixed(1)}px)`;
+    $("#k-cnt-ip").textContent = moved ? "1" : "0";
+
+  } else if (t < 19.0) {
+    // SCENE 3: [RESEARCH] -> [REFUTE · Otra IA] catches Safari bug
+    setActive("#s3");
+    const lt = t - 13.5;
+    const isRef = lt >= 1.8 && lt < 3.8;
+    setPipe(lt < 1.8 ? 1 : 2, isRef);
+    $("#s3-badge").textContent = lt < 1.8 ? "[RESEARCH]" : lt < 3.8 ? "[REFUTE]" : "[RESEARCH]";
+    $("#s3-badge").style.background = lt < 1.8 ? "#8b5cf6" : lt < 3.8 ? "#ff4d4f" : "#10b981";
+    pop("#s3-b1", lt);
+    pop("#s3-b2", lt - 1.8);
+    pop("#s3-b3", lt - 3.8);
+    $("#s3-f2").style.opacity = clamp((lt - 1.8) * 5).toFixed(3);
+    $("#s3-f3").style.opacity = clamp((lt - 3.8) * 5).toFixed(3);
+    $("#s3-fst").textContent = lt >= 3.8 ? "Resuelta ✓" : "Objeción";
+    $("#s3-fst").style.background = lt >= 3.8 ? "#dcfce7" : "#ffe4e6";
+    $("#s3-fst").style.color = lt >= 3.8 ? "#15803d" : "#be123c";
+
+  } else if (t < 24.0) {
+    // SCENE 4: [DEV] + [CODE-REVIEW · Otra IA]
+    setActive("#s4");
+    const lt = t - 19.0;
+    const isRev = lt >= 2.5;
+    setPipe(isRev ? 4 : 3);
+    $("#s4-badge").textContent = isRev ? "[CODE-REVIEW]" : "[DEV]";
+    $("#s4-badge").style.background = isRev ? "#f59e0b" : "#10b981";
+    pop("#s4-b1", lt);
+    pop("#s4-b2", lt - 2.5);
+    const prog = easeOut(clamp((lt - 0.4) / 2.0));
+    $("#s4-bar").style.width = `${(prog * 100).toFixed(1)}%`;
+    $("#s4-tcnt").textContent = `${Math.round(prog * 32)} / 32`;
+
+  } else if (t < 28.5) {
+    // SCENE 5: [GIT] opens PR #52 + Kanban moves En curso -> En revisión
+    setActive("#s5"); setPipe(5);
+    const lt = t - 24.0;
+    pop("#s5-b1", lt);
+    pop("#s5-b2", lt - 1.5);
+    const moved = lt >= 1.7;
+    $("#k5-ip").style.opacity = moved ? "0.22" : "1";
+    $("#k5-rev").style.opacity = clamp((lt - 1.7) * 6).toFixed(3);
+    $("#k5-rev").style.transform = `translateX(${lerp(-180, 0, spring(lt - 1.7, 14, 6.6)).toFixed(1)}px)`;
+
+  } else if (t < 32.5) {
+    // SCENE 6: Back to Real TARS HUD Chat — PR #52 Ready!
+    setActive("#s6"); setPipe(-1);
+    const lt = t - 28.5;
+    drawRealTarsCore($("#s6-core"), t, 1.15, 0.35);
+    const s = spring(lt, 14, 6.6);
+    $("#s6-box").style.transform = `scale(${lerp(0.93, 1, s).toFixed(4)}) translateY(${lerp(22, 0, s).toFixed(1)}px)`;
+
+  } else if (t < 35.5) {
+    // SCENE 7: Inspicado Electric Cobalt Converging Ring (exact 25-27.5s style!)
+    setActive("#s7"); setPipe(-1);
+    const lt = t - 32.5;
+    $("#s7-txt").style.transform = `scale(${lerp(0.82, 1, spring(lt, 15, 6.5)).toFixed(4)})`;
+    const pullIn = easeInOut(clamp(lt / 2.6));
+    RING_DATA.forEach((_, i) => {
+      const ang = (i / RING_DATA.length) * Math.PI * 2 + lt * 0.55;
+      const rad = lerp(690, 510, pullIn);
+      const x = Math.cos(ang) * rad * 1.25, y = Math.sin(ang) * rad * 0.78;
+      $(`#rc-${i}`).style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${((ang * 180) / Math.PI + 90).toFixed(1)}deg)`;
+    });
+
+  } else {
+    // SCENE 8: Inspicado Clean White Lockup with Real Liquid-Chrome TARS Core!
+    setActive("#s8"); setPipe(-1);
+    const lt = t - 35.5;
+    drawRealTarsCore($("#s8-core"), t, 1.18, 0.2);
+    const se = spring(lt, 15, 6.4), sl = spring(lt - 0.14, 14, 6.5);
+    $("#s8-emblem").style.transform = `scale(${lerp(0.48, 1, se).toFixed(4)}) rotate(${lerp(-20, 0, se).toFixed(1)}deg)`;
+    $("#s8-logo").style.transform = `translateY(${lerp(32, 0, sl).toFixed(1)}px)`;
+    $("#s8-logo").style.opacity = clamp((lt - 0.12) * 6).toFixed(3);
+    $("#s8-url").style.opacity = clamp((lt - 0.34) * 5).toFixed(3);
+  }
+}
+
+window.render = render;
+
+const isRec = new URLSearchParams(location.search).has("rec");
+if (isRec) document.body.classList.add("rec");
+function fitStage() {
+  const st = $("#stage");
+  if (isRec) { st.style.left = "0"; st.style.top = "0"; st.style.transform = "none"; return; }
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  st.style.transform = `scale(${s}) translate(-50%, -50%)`;
+}
+addEventListener("resize", fitStage);
+fitStage();
+
+if (isRec) {
+  render(0);
+} else {
+  let playing = true, cur = 0, lastTs = null;
+  const playBtn = $("#playBtn"), scrub = $("#scrub"), timeTxt = $("#timeTxt");
+  playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pausa" : "Play"; lastTs = null; };
+  scrub.oninput = () => { cur = parseFloat(scrub.value); render(cur); timeTxt.textContent = `${cur.toFixed(1).padStart(4,"0")}s / ${DURATION.toFixed(1)}s`; };
+  addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); playBtn.click(); } });
+  function loop(ts) {
+    if (lastTs != null && playing) {
+      cur = (cur + (ts - lastTs) / 1000) % DURATION;
+      scrub.value = cur.toFixed(3);
+      timeTxt.textContent = `${cur.toFixed(1).padStart(4,"0")}s / ${DURATION.toFixed(1)}s`;
+    }
+    lastTs = ts;
+    render(cur);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

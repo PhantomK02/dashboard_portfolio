@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE · Promo v2 (Inspicado + Diferenciadores CASE)</title>
+<!-- 27.5s kinetic Inspicado-style engine (paired with 2.5s Google Flow 3D Gimbal Dive = 30.0s exact).
+     Highlights concrete agent roles and what makes CASE superior to other agent systems:
+     separation of powers, cross-model refutation, independent code review, and isolated local workspace.
+     Deterministic clock: window.render(t) for t in [0, 27.5]. -->
+<style>
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Clash Grotesk"; src: url("fonts/clash-grotesk-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Clash Grotesk"; src: url("fonts/clash-grotesk-600.woff2") format("woff2"); font-weight: 600; }
+
+:root {
+  --white: #f7f8fa;
+  --blue: #1557ff;
+  --black: #070a0d;
+  --lime: #b8f734;
+  --teal: #14b8a6;
+  --amber: #f59e0b;
+  --coral: #ff4d4f;
+  --emerald: #10b981;
+  --violet: #7c5cff;
+  --ink: #0a1016;
+  --sans: "General Sans", "Segoe UI", system-ui, sans-serif;
+  --display: "Clash Grotesk", "General Sans", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: #000; overflow: hidden; }
+body { font: 500 18px/1.35 var(--sans); -webkit-font-smoothing: antialiased; }
+
+#stage {
+  position: fixed; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform-origin: 0 0; overflow: hidden;
+  background: var(--white);
+  perspective: 1500px;
+}
+
+.scene { position: absolute; inset: 0; display: none; overflow: hidden; transform-style: preserve-3d; }
+.scene.on { display: block; }
+
+.meta-tl, .meta-tr {
+  position: absolute; z-index: 30;
+  font: 600 14px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6;
+}
+.meta-tl { left: 48px; top: 38px; }
+.meta-tr { right: 48px; top: 38px; }
+
+/* =========================================================
+   SCENE 0 (0.0 - 2.0s): CLEAN WHITE + TARS CORE + 12 AGENT ICONS ORBIT
+   ========================================================= */
+#s0 { background: radial-gradient(circle at 50% 50%, #ffffff 0%, #eef2f7 100%); }
+#s0-orbit-ring {
+  position: absolute; left: 50%; top: 50%; width: 410px; height: 410px; border-radius: 50%;
+  transform: translate(-50%, -50%); border: 2px dashed rgba(21, 87, 255, 0.22);
+}
+#s0-core-badge {
+  position: absolute; left: 50%; top: 50%; width: 230px; height: 230px; border-radius: 62px;
+  transform: translate(-50%, -50%); overflow: hidden; background: #060b0e;
+  box-shadow: 0 30px 65px rgba(21, 87, 255, 0.24), 0 0 0 8px #ffffff; z-index: 10;
+}
+#s0-core-badge img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.22); }
+.app-ic {
+  position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; border-radius: 28px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font: 600 15px/1 var(--display); color: #ffffff;
+  box-shadow: 0 18px 36px rgba(10, 16, 22, 0.18); will-change: transform, opacity;
+}
+.app-ic svg { width: 34px; height: 34px; }
+
+/* =========================================================
+   SCENE 1 (2.0 - 4.0s): COBALT HOOK + CURSOR CLICK
+   ========================================================= */
+#s1 { background: var(--blue); color: #ffffff; }
+#s1.on { display: flex; align-items: center; justify-content: center; text-align: center; }
+#s1-txt { font: 600 124px/1 var(--display); letter-spacing: -0.03em; }
+#s1-hi { color: var(--lime); display: inline-block; }
+#s1-cursor { position: absolute; left: 0; top: 0; width: 118px; height: 118px; filter: drop-shadow(0 18px 30px rgba(0,0,0,0.35)); }
+
+/* =========================================================
+   SCENE 2 (4.0 - 7.5s): PITCH BLACK — "agentes" (SEPARACIÓN DE PODERES)
+   ========================================================= */
+#s2 { background: var(--black); color: #ffffff; }
+#s2-title {
+  position: absolute; left: 0; right: 0; top: 86px; text-align: center;
+  font: 600 136px/0.9 var(--display); letter-spacing: -0.04em;
+}
+#s2-sub {
+  position: absolute; left: 0; right: 0; top: 222px; text-align: center;
+  font: 500 28px/1.1 var(--sans); color: var(--lime);
+}
+#s2-fan {
+  position: absolute; left: 0; right: 0; top: 295px; height: 690px;
+  display: flex; align-items: center; justify-content: center; transform-style: preserve-3d;
+}
+.ag-screen {
+  position: absolute; width: 348px; height: 555px; border-radius: 34px; padding: 28px 26px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 36px 90px rgba(0,0,0,0.65); border: 2px solid rgba(255,255,255,0.16);
+}
+.ag-pill {
+  display: inline-block; align-self: flex-start; padding: 8px 15px; border-radius: 999px;
+  font: 600 13px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase;
+  background: rgba(255,255,255,0.2);
+}
+.ag-name { font: 600 40px/1.02 var(--display); letter-spacing: -0.02em; margin-top: 12px; }
+.ag-chat { padding: 18px; border-radius: 20px; background: rgba(0,0,0,0.24); font: 500 19px/1.35 var(--sans); }
+.ag-rule {
+  padding: 13px 16px; border-radius: 16px; background: rgba(255,255,255,0.94); color: var(--ink);
+  font: 600 17px/1.2 var(--sans); display: flex; align-items: center; justify-content: space-between;
+}
+
+/* =========================================================
+   SCENES 3, 4, 5 (7.5 - 14.0s): CASE'S 3 KILLER DIFFERENTIATORS!
+   ========================================================= */
+.spot-scene { padding: 112px 96px 76px; }
+.spot-scene.on { display: flex; flex-direction: column; justify-content: space-between; }
+.spot-head { display: flex; align-items: baseline; justify-content: space-between; }
+.spot-title { margin: 0; font: 600 108px/0.92 var(--display); letter-spacing: -0.035em; }
+.spot-sub { font: 600 30px/1.2 var(--display); max-width: 780px; margin-top: 18px; opacity: 0.9; }
+.spot-grid { display: grid; grid-template-columns: 1fr 110px 1fr; gap: 24px; align-items: center; margin-top: 26px; flex: 1; }
+.spot-card {
+  height: 440px; border-radius: 34px; padding: 38px 40px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 32px 75px rgba(0,0,0,0.28);
+}
+.spot-vs {
+  width: 96px; height: 96px; border-radius: 50%; margin: 0 auto;
+  display: grid; place-items: center; font: 700 32px/1 var(--display);
+}
+.spot-k { font: 600 15px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.72; }
+.spot-h { font: 600 44px/1.06 var(--display); letter-spacing: -0.02em; margin-top: 10px; }
+.spot-p { font: 500 24px/1.38 var(--sans); opacity: 0.88; }
+.spot-badge {
+  display: inline-block; align-self: flex-start; padding: 12px 22px; border-radius: 16px;
+  font: 600 20px/1 var(--display);
+}
+
+#s3 { background: #13090c; color: #ffffff; }
+#s4 { background: var(--white); color: var(--ink); }
+#s5 { background: #061714; color: #ffffff; }
+
+/* =========================================================
+   SCENE 6 (14.0 - 19.0s): ELECTRIC LIME — "flujo" (01 -> 02 -> 03 -> 04 -> 05)
+   ========================================================= */
+#s6 { background: var(--lime); color: var(--ink); }
+#s6-head { position: absolute; left: 0; right: 0; top: 58px; display: flex; align-items: center; justify-content: center; gap: 24px; }
+#s6-head .ic { width: 82px; height: 82px; border-radius: 24px; background: var(--ink); color: var(--lime); display: grid; place-items: center; }
+#s6-head h2 { margin: 0; font: 600 120px/0.9 var(--display); letter-spacing: -0.04em; }
+#s6-flow {
+  position: absolute; left: 56px; right: 56px; top: 218px; bottom: 84px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 26px; align-items: stretch;
+}
+.flow-card {
+  position: relative; border-radius: 30px; background: #ffffff; color: var(--ink);
+  padding: 26px 24px 70px; display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 24px 55px rgba(10,16,22,0.14); border: 2px solid rgba(10,16,22,0.06);
+}
+.flow-card.active { border-color: var(--ink); box-shadow: 0 32px 70px rgba(10,16,22,0.28); }
+.flow-card.highlight { background: var(--ink); color: #ffffff; }
+.flow-num {
+  position: absolute; left: 50%; bottom: -22px; transform: translateX(-50%);
+  width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--lime);
+  display: grid; place-items: center; font: 600 18px/1 var(--display);
+}
+.flow-arrow {
+  position: absolute; right: -24px; top: 48%; transform: translateY(-50%);
+  width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--lime);
+  display: grid; place-items: center; z-index: 20; font: 700 18px/1 var(--sans);
+}
+.fc-role { display: inline-block; align-self: flex-start; padding: 7px 14px; border-radius: 999px; font: 600 14px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+.fc-title { font: 600 31px/1.08 var(--display); letter-spacing: -0.02em; margin-top: 14px; }
+.fc-msg { padding: 16px; border-radius: 18px; background: #f1f5f9; color: var(--ink); font: 500 19px/1.35 var(--sans); }
+.flow-card.highlight .fc-msg { background: rgba(255,255,255,0.1); color: #f1f5f9; }
+.fc-out { padding: 12px 14px; border-radius: 14px; font: 600 17px/1.2 var(--sans); text-align: center; }
+
+/* =========================================================
+   SCENE 7 (19.0 - 22.5s): DARK — "carpeta" (3 LIVE WORKSPACE COLUMNS)
+   ========================================================= */
+#s7 { background: #090c10; color: #ffffff; }
+#s7-title { position: absolute; left: 0; right: 0; top: 52px; text-align: center; font: 600 120px/0.9 var(--display); letter-spacing: -0.04em; color: var(--lime); }
+#s7-cols { position: absolute; left: 84px; right: 84px; top: 202px; bottom: 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+.col-card {
+  border-radius: 32px; background: #121820; border: 1.5px solid rgba(255,255,255,0.12);
+  padding: 34px 32px; display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.5);
+}
+.col-k { font: 600 15px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--lime); }
+.col-h { font: 600 38px/1.05 var(--display); margin-top: 10px; }
+.col-item {
+  padding: 18px 20px; border-radius: 18px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; justify-content: space-between; font: 500 20px/1.25 var(--sans);
+}
+.badge-sm { padding: 6px 12px; border-radius: 999px; font: 600 13px/1 var(--sans); text-transform: uppercase; }
+
+/* =========================================================
+   SCENE 8 (22.5 - 25.0s): ELECTRIC COBALT — CONVERGING RING
+   ========================================================= */
+#s8 { background: var(--blue); color: #ffffff; }
+#s8.on { display: flex; align-items: center; justify-content: center; text-align: center; }
+#s8-txt { position: relative; z-index: 20; font: 600 112px/0.98 var(--display); letter-spacing: -0.03em; }
+.ring-card {
+  position: absolute; left: 50%; top: 50%; width: 190px; height: 235px; border-radius: 24px;
+  padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+  font: 600 22px/1.1 var(--display); box-shadow: 0 24px 55px rgba(0,0,0,0.32);
+}
+
+/* =========================================================
+   SCENE 9 (25.0 - 27.5s): CLEAN WHITE LOGO LOCKUP
+   ========================================================= */
+#s9 { background: var(--white); color: var(--ink); }
+#s9.on { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#s9-emblem { width: 170px; height: 170px; border-radius: 44px; overflow: hidden; background: #060b0e; box-shadow: 0 24px 55px rgba(21,87,255,0.24); margin-bottom: 26px; }
+#s9-emblem img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.22); }
+#s9-logo { font: 600 168px/0.9 var(--display); letter-spacing: -0.04em; color: var(--ink); }
+#s9-url { margin-top: 18px; font: 600 30px/1.2 var(--sans); color: var(--blue); }
+
+#controls {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-radius: 999px;
+  background: rgba(10,16,22,0.92); border: 1px solid rgba(255,255,255,0.22);
+  z-index: 999; font: 500 14px/1 var(--sans); color: #fff;
+}
+#controls button { background: var(--lime); color: var(--ink); border: 0; border-radius: 999px; padding: 7px 15px; font: 600 13px/1 var(--sans); cursor: pointer; }
+#controls input[type="range"] { width: 280px; accent-color: var(--lime); cursor: pointer; }
+body.rec #controls { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- SCENE 0 (0.0 - 2.0s): CLEAN WHITE + TARS CORE + 12 AGENT ICONS -->
+  <section class="scene" id="s0">
+    <div id="s0-orbit-ring"></div>
+    <div id="s0-core-badge"><img src="assets/chromium-core.jpg" alt=""></div>
+    <div id="s0-icons"></div>
+  </section>
+
+  <!-- SCENE 1 (2.0 - 4.0s): COBALT HOOK -->
+  <section class="scene" id="s1">
+    <div class="meta-tl">CASE · SISTEMA DE AGENTES</div>
+    <div class="meta-tr">ECOSISTEMA TARS</div>
+    <div id="s1-txt">¿Por qué <span id="s1-hi">CASE</span> no es<br>otro agente más?</div>
+    <svg id="s1-cursor" viewBox="0 0 64 64">
+      <path d="M12 6 L28 56 L36 37 L56 29 Z" fill="#0a1016" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+    </svg>
+  </section>
+
+  <!-- SCENE 2 (4.0 - 7.5s): PITCH BLACK — "agentes" (SEPARACIÓN DE PODERES) -->
+  <section class="scene" id="s2">
+    <div class="meta-tl">01 / 04 · SEPARACIÓN DE PODERES</div>
+    <div class="meta-tr">NINGÚN AGENTE HACE DE TODO</div>
+    <div id="s2-title">agentes</div>
+    <div id="s2-sub">Roles estrictos con límites reales, como un equipo humano senior</div>
+    <div id="s2-fan">
+      <div class="ag-screen" id="ags-0" style="background:linear-gradient(160deg,#7c5cff,#4c2ee6)">
+        <div><span class="ag-pill">Investigador</span><div class="ag-name">Fuentes reales</div></div>
+        <div class="ag-chat">Compara opciones con evidencia verificada y doble búsqueda antes de proponer.</div>
+        <div class="ag-rule"><span>Límite</span><span style="color:#4c2ee6">Solo lectura</span></div>
+      </div>
+      <div class="ag-screen" id="ags-1" style="background:linear-gradient(160deg,#ff5e5b,#d92b3a)">
+        <div><span class="ag-pill">Refutador</span><div class="ag-name">Ataca fallos</div></div>
+        <div class="ag-chat">Intenta tumbar cada propuesta con pruebas. Máximo 2 rondas antes de decidir.</div>
+        <div class="ag-rule"><span>Modelo</span><span style="color:#d92b3a">Otra familia IA</span></div>
+      </div>
+      <div class="ag-screen" id="ags-2" style="background:linear-gradient(160deg,#1557ff,#0c38b8)">
+        <div><span class="ag-pill">Coordinador</span><div class="ag-name">PM</div></div>
+        <div class="ag-chat">Convierte tu idea en tareas claras, reparte el trabajo y mantiene la memoria viva.</div>
+        <div class="ag-rule"><span>Límite</span><span style="color:#1557ff">Nunca toca código</span></div>
+      </div>
+      <div class="ag-screen" id="ags-3" style="background:linear-gradient(160deg,#10b981,#047857)">
+        <div><span class="ag-pill">Desarrollador</span><div class="ag-name">Construye</div></div>
+        <div class="ag-chat">Implementa solo lo aprobado y demuestra que funciona con pruebas en verde.</div>
+        <div class="ag-rule"><span>Límite</span><span style="color:#047857">Nunca toca Git</span></div>
+      </div>
+      <div class="ag-screen" id="ags-4" style="background:linear-gradient(160deg,#f59e0b,#d97706)">
+        <div><span class="ag-pill">Revisor + Git</span><div class="ag-name">Entrega limpia</div></div>
+        <div class="ag-chat">Revisa el cambio con ojos frescos y empaqueta la PR sin secretos ni caos.</div>
+        <div class="ag-rule"><span>Cierre</span><span style="color:#b45309">Solo decides tú</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3 (7.5 - 9.7s): DIFERENCIADOR 1 — DOBLE FAMILIA DE MODELOS (REFUTADOR) -->
+  <section class="scene spot-scene" id="s3">
+    <div class="meta-tl">DIFERENCIADOR 01 · CERO PUNTOS CIEGOS</div>
+    <div class="meta-tr">DOBLE FAMILIA DE IA</div>
+    <div>
+      <h2 class="spot-title" style="color:var(--coral)">refutación cruzada</h2>
+      <div class="spot-sub">Otras herramientas se dan la razón a sí mismas. En CASE, <strong>otra familia de IA</strong> ataca la propuesta antes de construir.</div>
+    </div>
+    <div class="spot-grid">
+      <div class="spot-card" id="s3-c1" style="background:#1e1419;border:2px solid rgba(255,255,255,0.14)">
+        <div><div class="spot-k" style="color:var(--teal)">Investigador · Familia A</div><div class="spot-h">Propone solución</div></div>
+        <div class="spot-p">«Conectemos alertas en directo para avisar al cliente al instante.»</div>
+        <span class="spot-badge" style="background:rgba(20,184,166,0.2);color:var(--teal)">Borrador a prueba</span>
+      </div>
+      <div class="spot-vs" style="background:var(--coral);color:#fff">⚡</div>
+      <div class="spot-card" id="s3-c2" style="background:#261015;border:2px solid var(--coral)">
+        <div><div class="spot-k" style="color:var(--coral)">Refutador · Familia B</div><div class="spot-h">Detecta el punto débil</div></div>
+        <div class="spot-p">«Si pierde cobertura en el metro, el aviso muere. Falta cola de reintentos.»</div>
+        <span class="spot-badge" style="background:var(--emerald);color:#052e16">✓ Decisión blindada</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 4 (9.7 - 11.9s): DIFERENCIADOR 2 — CODE REVIEW CON OJOS FRESCOS -->
+  <section class="scene spot-scene" id="s4">
+    <div class="meta-tl">DIFERENCIADOR 02 · CALIDAD INDEPENDIENTE</div>
+    <div class="meta-tr">CONTEXTO LIMPIO</div>
+    <div>
+      <h2 class="spot-title" style="color:var(--blue)">ojos frescos</h2>
+      <div class="spot-sub">Quien revisa el código <strong>nunca es quien lo escribió</strong> ni comparte su historial.</div>
+    </div>
+    <div class="spot-grid">
+      <div class="spot-card" id="s4-c1" style="background:#ffffff;border:2px solid rgba(10,16,22,0.1)">
+        <div><div class="spot-k" style="color:var(--emerald)">Desarrollador</div><div class="spot-h">Programa y prueba</div></div>
+        <div class="spot-p">Implementa la tarea SHOP-012 y ejecuta la suite completa de verificación.</div>
+        <span class="spot-badge" style="background:#d1fae5;color:#047857">24 / 24 pruebas en verde</span>
+      </div>
+      <div class="spot-vs" style="background:var(--blue);color:#fff">→</div>
+      <div class="spot-card" id="s4-c2" style="background:var(--ink);color:#ffffff">
+        <div><div class="spot-k" style="color:var(--lime)">Revisor · Otra IA</div><div class="spot-h">Audita sin sesgos</div></div>
+        <div class="spot-p" style="color:#cbd5e1">Juzga solo la tarea, el diff y los tests reales antes de enseñarte nada.</div>
+        <span class="spot-badge" style="background:var(--lime);color:var(--ink)">0 bloqueos · Aprobado ✓</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5 (11.9 - 14.0s): DIFERENCIADOR 3 — AISLAMIENTO Y CONTROL HUMANO -->
+  <section class="scene spot-scene" id="s5">
+    <div class="meta-tl">DIFERENCIADOR 03 · SEGURIDAD Y GOBIERNO</div>
+    <div class="meta-tr">100 % EN LOCAL</div>
+    <div>
+      <h2 class="spot-title" style="color:var(--lime)">control total</h2>
+      <div class="spot-sub">Cada proyecto vive aislado con su propia memoria. <strong>Ningún agente cierra ni publica sin tu OK.</strong></div>
+    </div>
+    <div class="spot-grid" style="grid-template-columns:repeat(3,1fr);gap:30px">
+      <div class="spot-card" id="s5-c1" style="background:#0d2621;border:2px solid rgba(16,185,129,0.45)">
+        <div><div class="spot-k" style="color:var(--lime)">Safety Hook</div><div class="spot-h">Proyectos aislados</div></div>
+        <div class="spot-p">Imposible mezclar archivos o datos entre proyectos distintos.</div>
+        <span class="spot-badge" style="background:rgba(16,185,129,0.2);color:var(--emerald)">🔒 Bloqueo activo</span>
+      </div>
+      <div class="spot-card" id="s5-c2" style="background:#0d2621;border:2px solid rgba(20,184,166,0.45)">
+        <div><div class="spot-k" style="color:var(--teal)">Memoria viva</div><div class="spot-h">Cero cajas negras</div></div>
+        <div class="spot-p">Todo en archivos Markdown legibles: tareas, informes y diario.</div>
+        <span class="spot-badge" style="background:rgba(20,184,166,0.2);color:var(--teal)">100 % tuyo en local</span>
+      </div>
+      <div class="spot-card" id="s5-c3" style="background:var(--lime);color:var(--ink)">
+        <div><div class="spot-k" style="color:var(--ink)">Decisión final</div><div class="spot-h">Tú mandas</div></div>
+        <div class="spot-p">Los agentes proponen, prueban y preparan. Solo tú apruebas.</div>
+        <span class="spot-badge" style="background:var(--ink);color:var(--lime)">Human-in-the-loop ✓</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 6 (14.0 - 19.0s): ELECTRIC LIME — "flujo" (01 -> 02 -> 03 -> 04 -> 05) -->
+  <section class="scene" id="s6">
+    <div class="meta-tl">02 / 04 · ARQUITECTURA CASE</div>
+    <div class="meta-tr">DE UNA IDEA AL RESULTADO</div>
+    <div id="s6-head">
+      <div class="ic">
+        <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </div>
+      <h2>flujo</h2>
+    </div>
+    <div id="s6-flow">
+      <div class="flow-card" id="fc-0">
+        <div><span class="fc-role" style="background:#e0ecff;color:#1557ff">PM · Inicio</span><div class="fc-title">Pides una idea</div></div>
+        <div class="fc-msg">«Avisar al cliente cuando cambie su pedido»</div>
+        <div class="fc-out" style="background:#e0ecff;color:#1557ff">Crea SHOP-012</div>
+        <div class="flow-num">01</div><div class="flow-arrow">→</div>
+      </div>
+      <div class="flow-card" id="fc-1">
+        <div><span class="fc-role" style="background:#ede9fe;color:#6d28d9">Investigador</span><div class="fc-title">Analiza opciones</div></div>
+        <div class="fc-msg">Compara 3 vías con fuentes reales verificadas</div>
+        <div class="fc-out" style="background:#ede9fe;color:#6d28d9">Informe en CASE</div>
+        <div class="flow-num">02</div><div class="flow-arrow">→</div>
+      </div>
+      <div class="flow-card highlight" id="fc-2">
+        <div><span class="fc-role" style="background:#ff4d4f;color:#ffffff">Refutador</span><div class="fc-title">Ataca el fallo</div></div>
+        <div class="fc-msg">Otra IA busca puntos débiles y blinda la solución</div>
+        <div class="fc-out" style="background:#10b981;color:#052e16">Propuesta blindada ✓</div>
+        <div class="flow-num" style="background:#ff4d4f;color:#fff">03</div><div class="flow-arrow">→</div>
+      </div>
+      <div class="flow-card" id="fc-3">
+        <div><span class="fc-role" style="background:#d1fae5;color:#047857">Dev + Revisor</span><div class="fc-title">Construye y audita</div></div>
+        <div class="fc-msg">Programa la mejora y otra IA revisa sin sesgos</div>
+        <div class="fc-out" style="background:#d1fae5;color:#047857">24/24 pruebas ✓</div>
+        <div class="flow-num">04</div><div class="flow-arrow">→</div>
+      </div>
+      <div class="flow-card" id="fc-4">
+        <div><span class="fc-role" style="background:#fef3c7;color:#b45309">Git + Briefing</span><div class="fc-title">Entrega y orden</div></div>
+        <div class="fc-msg">Abre PR #48, genera documentos y cierra el día</div>
+        <div class="fc-out" style="background:#0a1016;color:#b8f734">Listo para tu OK ✓</div>
+        <div class="flow-num">05</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 7 (19.0 - 22.5s): DARK — "carpeta" -->
+  <section class="scene" id="s7">
+    <div class="meta-tl">03 / 04 · PROYECTO NOVA SHOP</div>
+    <div class="meta-tr">TODO EN UNA SOLA CARPETA</div>
+    <div id="s7-title">carpeta</div>
+    <div id="s7-cols">
+      <div class="col-card" id="col-0">
+        <div><div class="col-k">Tareas y estado</div><div class="col-h">Seguimiento vivo</div></div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="col-item"><span>SHOP-012 · Alertas</span><span class="badge-sm" style="background:#f59e0b;color:#0a1016">Revisión</span></div>
+          <div class="col-item"><span>SHOP-011 · Checkout</span><span class="badge-sm" style="background:#10b981;color:#052e16">Lista ✓</span></div>
+          <div class="col-item"><span>SHOP-013 · Métricas</span><span class="badge-sm" style="background:#334155;color:#e2e8f0">Backlog</span></div>
+        </div>
+      </div>
+      <div class="col-card" id="col-1">
+        <div><div class="col-k">Conocimiento</div><div class="col-h">Informes y piezas</div></div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="col-item"><span>Comparativa + Refutación</span><span class="badge-sm" style="background:#14b8a6;color:#042f2e">Blindado</span></div>
+          <div class="col-item"><span>Diagrama + Notas audio</span><span class="badge-sm" style="background:#7c5cff;color:#fff">Listos</span></div>
+          <div class="col-item"><span>PDF + Presentación HTML</span><span class="badge-sm" style="background:#b8f734;color:#0a1016">Aprobado</span></div>
+        </div>
+      </div>
+      <div class="col-card" id="col-2">
+        <div><div class="col-k">Código y control</div><div class="col-h">Repos y diario</div></div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="col-item"><span>nova-shop-api</span><span class="badge-sm" style="background:#10b981;color:#052e16">PR #48</span></div>
+          <div class="col-item"><span>nova-shop-web</span><span class="badge-sm" style="background:#1557ff;color:#fff">main</span></div>
+          <div class="col-item"><span>Briefing diario</span><span class="badge-sm" style="background:#b8f734;color:#0a1016">Cerrado ✓</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 8 (22.5 - 25.0s): ELECTRIC COBALT — CONVERGING RING -->
+  <section class="scene" id="s8">
+    <div id="s8-ring"></div>
+    <div id="s8-txt">tu equipo de IA,<br><span style="color:var(--lime)">con criterio y orden.</span></div>
+  </section>
+
+  <!-- SCENE 9 (25.0 - 27.5s): CLEAN WHITE LOGO LOCKUP -->
+  <section class="scene" id="s9">
+    <div id="s9-emblem"><img src="assets/chromium-core.jpg" alt=""></div>
+    <div id="s9-logo">CASE</div>
+    <div id="s9-url">El sistema de agentes con criterio · Ecosistema TARS</div>
+  </section>
+</div>
+
+<div id="controls">
+  <button id="playBtn">Pausa</button>
+  <input id="scrub" type="range" min="0" max="27.5" step="0.033" value="0">
+  <span id="timeTxt">00.0s / 27.5s</span>
+</div>
+
+<script>
+"use strict";
+
+const DURATION = 27.5; // + 2.5s Google Flow 3D Gimbal opening = 30.0s exact!
+window.DURATION = DURATION;
+
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOut = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+function spring(dt, freq = 15, damp = 6.8) { return dt <= 0 ? 0 : 1 - Math.exp(-damp * dt) * Math.cos(freq * dt); }
+
+const AGENT_ICONS = [
+  ["PM", "#1557ff", "M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"],
+  ["Research", "#7c5cff", "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35"],
+  ["Refuter", "#ff4d4f", "M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"],
+  ["Dev", "#10b981", "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"],
+  ["Review", "#f59e0b", "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"],
+  ["Git", "#0ea5e9", "M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
+  ["Diagram", "#ec4899", "M4 6h6v6H4zM14 12h6v6h-6zM10 9h4v6"],
+  ["Ingest", "#14b8a6", "M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0"],
+  ["Docs", "#6366f1", "M6 3h9l5 5v13H6zM14 3v6h6"],
+  ["HTML", "#eab308", "M3 5h18v12H3zM8 21h8M12 17v4"],
+  ["QA", "#22c55e", "M20 6L9 17l-5-5"],
+  ["Brief", "#0a1016", "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 3"],
+];
+const s0Icons = $("#s0-icons");
+AGENT_ICONS.forEach(([name, bg, d], i) => {
+  const el = document.createElement("div");
+  el.className = "app-ic"; el.id = `aic-${i}`; el.style.background = bg;
+  el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${name}</span>`;
+  s0Icons.appendChild(el);
+});
+
+const RING_DATA = [
+  ["PM", "#0a1016", "#b8f734", "Sin código"],
+  ["Research", "#ffffff", "#0a1016", "Fuentes reales"],
+  ["Refuter", "#ff4d4f", "#ffffff", "Otra IA ⚡"],
+  ["Dev", "#10b981", "#ffffff", "24/24 OK"],
+  ["Review", "#f59e0b", "#0a1016", "Ojos frescos"],
+  ["Git", "#ffffff", "#1557ff", "PR #48"],
+  ["Safety", "#b8f734", "#0a1016", "Aislado 🔒"],
+  ["Briefing", "#0a1016", "#ffffff", "Día cerrado"],
+];
+const s8Ring = $("#s8-ring");
+RING_DATA.forEach(([name, bg, fg, sub], i) => {
+  const el = document.createElement("div");
+  el.className = "ring-card"; el.id = `rc-${i}`;
+  el.style.background = bg; el.style.color = fg;
+  el.innerHTML = `<span>${name}</span><span style="font-size:17px;opacity:0.85">${sub}</span>`;
+  s8Ring.appendChild(el);
+});
+
+function setActive(id) {
+  for (let i = 0; i <= 9; i++) $(`#s${i}`).classList.toggle("on", `#s${i}` === id);
+}
+
+function render(t) {
+  t = clamp(t, 0, DURATION);
+
+  if (t < 2.0) {
+    setActive("#s0");
+    const sCore = spring(t, 14, 6.2);
+    const zoomOut = easeInOut(clamp((t - 1.6) / 0.4));
+    $("#s0-core-badge").style.transform = `translate(-50%,-50%) scale(${(lerp(0.65, 1.0, sCore) + zoomOut * 3.0).toFixed(4)}) rotate(${(t * 14).toFixed(1)}deg)`;
+    $("#s0-orbit-ring").style.transform = `translate(-50%,-50%) scale(${lerp(0.55, 1.15, easeOut(clamp(t / 1.2))).toFixed(4)}) rotate(${(t * 25).toFixed(1)}deg)`;
+    AGENT_ICONS.forEach((_, i) => {
+      const ang = (i / 12) * Math.PI * 2 + t * 0.5;
+      const ringR = (i % 2 === 0 ? 310 : 475) * spring(t - 0.08 - i * 0.025, 14, 6.5) * (1 + zoomOut * 1.4);
+      const x = Math.cos(ang) * ringR * 1.38, y = Math.sin(ang) * ringR * 0.85;
+      const el = $(`#aic-${i}`);
+      el.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${lerp(0.4, 1, spring(t - 0.06 - i * 0.025)).toFixed(3)})`;
+      el.style.opacity = clamp((t - 0.03 - i * 0.02) * 7).toFixed(3);
+    });
+
+  } else if (t < 4.0) {
+    setActive("#s1");
+    const lt = t - 2.0;
+    $("#s1-txt").style.transform = `scale(${lerp(0.84, 1, spring(lt, 15, 6.5)).toFixed(4)})`;
+    const curK = easeInOut(clamp((lt - 0.2) / 0.85));
+    const click = Math.sin(clamp((lt - 1.1) / 0.22) * Math.PI);
+    $("#s1-cursor").style.transform = `translate3d(${lerp(1540, 960, curK).toFixed(1)}px, ${lerp(900, 465, curK).toFixed(1)}px, 0) scale(${(1 - click * 0.22).toFixed(3)})`;
+    $("#s1-hi").style.transform = `scale(${(1 + click * 0.14).toFixed(3)})`;
+
+  } else if (t < 7.5) {
+    setActive("#s2");
+    const lt = t - 4.0;
+    const ts = spring(lt, 15, 6.5);
+    $("#s2-title").style.transform = `translateY(${lerp(-80, 0, ts).toFixed(1)}px)`;
+    const fanSpread = spring(lt - 0.16, 13, 6.4);
+    const zoomIn = easeInOut(clamp((lt - 2.4) / 1.0));
+    $("#s2-fan").style.transform = `scale(${lerp(1.0, 1.28, zoomIn).toFixed(4)}) translateY(${lerp(0, -35, zoomIn).toFixed(1)}px)`;
+    const offsets = [-630, -315, 0, 315, 630], rots = [-13, -6.5, 0, 6.5, 13], zD = [-140, -60, 40, -60, -140];
+    for (let i = 0; i < 5; i++) {
+      const el = $(`#ags-${i}`);
+      el.style.transform = `translate3d(${(offsets[i] * fanSpread).toFixed(1)}px, ${(Math.abs(i - 2) * 34 * fanSpread + lerp(400, 0, fanSpread)).toFixed(1)}px, ${zD[i]}px) rotate(${(rots[i] * fanSpread * (1 - zoomIn * 0.5)).toFixed(2)}deg)`;
+      el.style.zIndex = 10 - Math.abs(i - 2);
+    }
+
+  } else if (t < 9.7) {
+    setActive("#s3");
+    const lt = t - 7.5;
+    const s1 = spring(lt, 15, 6.6), s2 = spring(lt - 0.22, 15, 6.4);
+    $("#s3-c1").style.transform = `translateY(${lerp(70, 0, s1).toFixed(1)}px) scale(${lerp(0.92, 1, s1).toFixed(4)})`;
+    $("#s3-c2").style.transform = `translateY(${lerp(70, 0, s2).toFixed(1)}px) scale(${lerp(0.92, 1, s2).toFixed(4)})`;
+    $("#s3-c2").style.opacity = clamp((lt - 0.18) * 6).toFixed(3);
+
+  } else if (t < 11.9) {
+    setActive("#s4");
+    const lt = t - 9.7;
+    const s1 = spring(lt, 15, 6.6), s2 = spring(lt - 0.22, 15, 6.4);
+    $("#s4-c1").style.transform = `translateY(${lerp(70, 0, s1).toFixed(1)}px) scale(${lerp(0.92, 1, s1).toFixed(4)})`;
+    $("#s4-c2").style.transform = `translateY(${lerp(70, 0, s2).toFixed(1)}px) scale(${lerp(0.92, 1, s2).toFixed(4)})`;
+    $("#s4-c2").style.opacity = clamp((lt - 0.18) * 6).toFixed(3);
+
+  } else if (t < 14.0) {
+    setActive("#s5");
+    const lt = t - 11.9;
+    ["#s5-c1", "#s5-c2", "#s5-c3"].forEach((id, i) => {
+      const s = spring(lt - i * 0.14, 15, 6.5);
+      $(id).style.transform = `translateY(${lerp(80, 0, s).toFixed(1)}px) scale(${lerp(0.9, 1, s).toFixed(4)})`;
+      $(id).style.opacity = clamp((lt - i * 0.12) * 6).toFixed(3);
+    });
+
+  } else if (t < 19.0) {
+    setActive("#s6");
+    const lt = t - 14.0;
+    $("#s6-head").style.transform = `scale(${lerp(0.84, 1, spring(lt, 15, 6.5)).toFixed(4)})`;
+    const activeStep = Math.min(4, Math.floor(lt / 0.92));
+    for (let i = 0; i < 5; i++) {
+      const s = spring(lt - 0.08 - i * 0.12, 15, 6.6);
+      const el = $(`#fc-${i}`);
+      const isAct = i === activeStep;
+      el.classList.toggle("active", isAct);
+      el.style.opacity = clamp((lt - 0.06 - i * 0.12) * 6).toFixed(3);
+      el.style.transform = `translateY(${(lerp(85, 0, s) + (isAct ? -16 : 0)).toFixed(1)}px) scale(${(lerp(0.88, 1, s) * (isAct ? 1.03 : 1)).toFixed(4)})`;
+    }
+
+  } else if (t < 22.5) {
+    setActive("#s7");
+    const lt = t - 19.0;
+    $("#s7-title").style.transform = `scale(${lerp(0.84, 1, spring(lt, 15, 6.6)).toFixed(4)})`;
+    for (let i = 0; i < 3; i++) {
+      const s = spring(lt - 0.1 - i * 0.15, 14, 6.5);
+      $(`#col-${i}`).style.opacity = clamp((lt - 0.08 - i * 0.15) * 6).toFixed(3);
+      $(`#col-${i}`).style.transform = `translateY(${lerp(100, 0, s).toFixed(1)}px)`;
+    }
+
+  } else if (t < 25.0) {
+    setActive("#s8");
+    const lt = t - 22.5;
+    $("#s8-txt").style.transform = `scale(${lerp(0.82, 1, spring(lt, 15, 6.5)).toFixed(4)})`;
+    const pullIn = easeInOut(clamp(lt / 2.3));
+    RING_DATA.forEach((_, i) => {
+      const ang = (i / RING_DATA.length) * Math.PI * 2 + lt * 0.55;
+      const rad = lerp(690, 510, pullIn);
+      const x = Math.cos(ang) * rad * 1.25, y = Math.sin(ang) * rad * 0.78;
+      $(`#rc-${i}`).style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${((ang * 180) / Math.PI + 90).toFixed(1)}deg)`;
+    });
+
+  } else {
+    setActive("#s9");
+    const lt = t - 25.0;
+    const se = spring(lt, 15, 6.4), sl = spring(lt - 0.15, 14, 6.5);
+    $("#s9-emblem").style.transform = `scale(${lerp(0.45, 1, se).toFixed(4)}) rotate(${lerp(-24, 0, se).toFixed(1)}deg)`;
+    $("#s9-logo").style.transform = `translateY(${lerp(34, 0, sl).toFixed(1)}px)`;
+    $("#s9-logo").style.opacity = clamp((lt - 0.12) * 6).toFixed(3);
+    $("#s9-url").style.opacity = clamp((lt - 0.35) * 5).toFixed(3);
+  }
+}
+
+window.render = render;
+
+const isRec = new URLSearchParams(location.search).has("rec");
+if (isRec) document.body.classList.add("rec");
+function fitStage() {
+  const st = $("#stage");
+  if (isRec) { st.style.left = "0"; st.style.top = "0"; st.style.transform = "none"; return; }
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  st.style.transform = `scale(${s}) translate(-50%, -50%)`;
+}
+addEventListener("resize", fitStage);
+fitStage();
+
+if (isRec) {
+  render(0);
+} else {
+  let playing = true, cur = 0, lastTs = null;
+  const playBtn = $("#playBtn"), scrub = $("#scrub"), timeTxt = $("#timeTxt");
+  playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pausa" : "Play"; lastTs = null; };
+  scrub.oninput = () => { cur = parseFloat(scrub.value); render(cur); timeTxt.textContent = `${cur.toFixed(1).padStart(4,"0")}s / ${DURATION.toFixed(1)}s`; };
+  addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); playBtn.click(); } });
+  function loop(ts) {
+    if (lastTs != null && playing) {
+      cur = (cur + (ts - lastTs) / 1000) % DURATION;
+      scrub.value = cur.toFixed(3);
+      timeTxt.textContent = `${cur.toFixed(1).padStart(4,"0")}s / ${DURATION.toFixed(1)}s`;
+    }
+    lastTs = ts;
+    render(cur);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

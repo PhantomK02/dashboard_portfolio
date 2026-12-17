@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TARS · Hub de agentes</title>
+<!-- Scripted demo of the TARS HUD for sharing: generic, made-up data. Everything is driven by one clock (render(t)),
+     so the same file plays live in a browser and can be captured frame by frame into a video (?rec). -->
+<style>
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Clash Grotesk"; src: url("fonts/clash-grotesk-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Clash Grotesk"; src: url("fonts/clash-grotesk-600.woff2") format("woff2"); font-weight: 600; }
+:root {
+  --bg: #05090e; --fg: #e3eff0; --dim: #8ba3a7; --faint: #5b7176; --line: rgba(160,220,220,.12);
+  --teal: #3fd9c9; --cyan: #a8f0ea; --amber: #f5b14c; --ok: #5ee3a1;
+  --sans: "General Sans", "Segoe UI", system-ui, sans-serif; --display: "Clash Grotesk", "General Sans", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+#stage { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0; overflow: hidden; background: var(--bg); }
+.backdrop { position: absolute; inset: 0; background:
+  radial-gradient(42rem 30rem at 15% 12%, rgba(63,217,201,.14), transparent 70%),
+  radial-gradient(52rem 38rem at 60% 50%, rgba(30,90,150,.18), transparent 72%),
+  radial-gradient(30rem 24rem at 92% 92%, rgba(245,177,76,.07), transparent 70%), var(--bg); }
+.grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(63,217,201,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(63,217,201,.045) 1px, transparent 1px);
+  background-size: 48px 48px; -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 100%); }
+.label { font: 600 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.glass { background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); border: 1px solid var(--line); border-radius: 16px; backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 10px 30px rgba(0,0,0,.25); }
+
+header { position: absolute; left: 24px; right: 24px; top: 18px; height: 36px; display: flex; align-items: center; gap: 14px; }
+.brand { font: 600 22px/1 var(--display); letter-spacing: .08em; }
+.brand-sub { color: var(--dim); }
+.pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); font: 500 12px/1 var(--sans); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.spacer { flex: 1; }
+
+#systems { position: absolute; left: 24px; top: 74px; bottom: 24px; width: 252px; display: flex; flex-direction: column; gap: 10px; }
+.sys { padding: 13px 14px; transition: none; }
+.sys-head { display: flex; align-items: center; gap: 10px; }
+.sys-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--teal); flex: none; }
+.sys-ic svg { width: 17px; height: 17px; }
+.sys-name { font: 600 14px/1.2 var(--sans); }
+.sys-state { font: 500 12px/1.2 var(--sans); color: var(--faint); margin-top: 3px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
+.chip { font: 500 11.5px/1 var(--sans); padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line); color: var(--dim); }
+.add { border-style: dashed; color: var(--faint); background: none; box-shadow: none; display: flex; align-items: center; gap: 9px; font: 500 13px/1 var(--sans); padding: 13px 14px; }
+.tasks { margin-top: 6px; padding: 13px 14px; flex: 1; }
+.task { display: flex; align-items: center; gap: 8px; font: 500 12.5px/1.3 var(--sans); color: var(--dim); margin-top: 10px; }
+.task .dot { flex: none; }
+
+#coreBox { position: absolute; top: 60px; bottom: 0; }
+#core { position: absolute; inset: 0; width: 100%; height: 100%; }
+#coreLabel { position: absolute; left: 0; right: 0; text-align: center; color: var(--dim); }
+#action { position: absolute; left: 0; right: 0; text-align: center; font: 500 12.5px/1.2 "Cascadia Mono", Consolas, monospace; color: var(--amber); }
+
+#chat { position: absolute; top: 74px; right: 24px; width: 470px; bottom: 96px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 4px 4px 4px 0; }
+.msg { max-width: 92%; font-size: 15px; line-height: 1.6; }
+.msg.user { align-self: flex-end; background: rgba(63,217,201,.12); border: 1px solid rgba(63,217,201,.22); padding: 9px 14px; border-radius: 14px 14px 4px 14px; }
+.msg.tars { align-self: flex-start; }
+.msg.tars .who { color: var(--teal); margin-bottom: 6px; }
+.msg.tars p { margin: 0 0 .45em; }
+.msg.tars ul { margin: .15em 0 .5em; padding-left: 1.2em; }
+.msg.tars li { margin: .12em 0; }
+.msg.tars li::marker { color: var(--teal); }
+.msg strong { color: #fff; font-weight: 600; }
+.caret::after { content: "▍"; color: var(--teal); margin-left: 2px; }
+
+#input { position: absolute; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 18px; border-radius: 16px; }
+#inputText { flex: 1; white-space: nowrap; overflow: hidden; color: var(--fg); }
+#inputText.ph { color: var(--faint); }
+.mic, .send { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; }
+.mic { border: 1px solid var(--line); color: var(--dim); }
+.send { background: var(--teal); color: #031312; }
+.mic svg, .send svg { width: 18px; height: 18px; }
+
+#caption { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; font: 500 15px/1.2 var(--sans); white-space: nowrap; color: var(--fg); background: rgba(5,9,14,.72); border: 1px solid rgba(63,217,201,.25); backdrop-filter: blur(10px); }
+#caption b { color: var(--teal); font-weight: 600; margin-right: 8px; }
+
+.card { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(5,9,14,.92); backdrop-filter: blur(8px); }
+#intro .t1 { font: 600 96px/1 var(--display); letter-spacing: .1em; text-align: center; }
+#intro .t2 { margin-top: 18px; text-align: center; font: 500 24px/1.3 var(--sans); color: var(--cyan); }
+#intro .t3 { margin-top: 14px; text-align: center; color: var(--dim); font-size: 16px; }
+#outro { align-content: center; }
+#outro h2 { margin: 0 0 6px; text-align: center; font: 600 40px/1.1 var(--display); letter-spacing: .04em; }
+#outro .sub { text-align: center; color: var(--dim); font-size: 16px; margin-bottom: 30px; }
+.arch { display: grid; grid-template-columns: 170px 40px 230px 40px 330px; align-items: center; justify-content: center; }
+.box { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.035); }
+.box .label { color: var(--teal); margin-bottom: 8px; }
+.box .h { font: 600 16px/1.25 var(--sans); }
+.box .p { color: var(--dim); font-size: 13px; line-height: 1.45; margin-top: 5px; }
+.box.main { border-color: rgba(63,217,201,.45); box-shadow: 0 0 40px rgba(63,217,201,.12); }
+.arrow { height: 1px; background: linear-gradient(90deg, transparent, var(--teal)); position: relative; }
+.arrow::after { content: ""; position: absolute; right: 0; top: -4px; border: 4.5px solid transparent; border-left: 7px solid var(--teal); border-right: 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.tags span { font: 500 11.5px/1 var(--sans); padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line); color: var(--dim); }
+.foot { margin-top: 30px; display: flex; justify-content: center; gap: 12px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="backdrop"></div><div class="grid"></div>
+
+  <header>
+    <span class="brand">TARS</span><span class="label brand-sub">Hub de agentes</span>
+    <span class="spacer"></span>
+    <span class="pill"><span class="dot"></span>En local</span>
+    <span class="pill" id="clock">09:12</span>
+  </header>
+
+  <aside id="systems">
+    <div class="label" style="color:var(--faint);margin:2px 2px 2px">Sistemas de agentes</div>
+    <div class="glass sys" id="sys-personal">
+      <div class="sys-head"><div class="sys-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg></div>
+        <div><div class="sys-name">Asistente personal</div><div class="sys-state">En espera</div></div></div>
+      <div class="chips"><span class="chip" data-leaf="correo">Correo</span><span class="chip" data-leaf="calendario">Calendario</span><span class="chip" data-leaf="reuniones">Reuniones</span></div>
+    </div>
+    <div class="glass sys" id="sys-codigo">
+      <div class="sys-head"><div class="sys-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div>
+        <div><div class="sys-name">Agentes de código</div><div class="sys-state">En espera</div></div></div>
+      <div class="chips"><span class="chip" data-leaf="planifica">Planifica</span><span class="chip" data-leaf="programa">Programa</span><span class="chip" data-leaf="tests">Tests</span><span class="chip" data-leaf="revision">Revisión</span></div>
+    </div>
+    <div class="glass add"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Conectar otro sistema</div>
+    <div class="glass tasks"><div class="label" style="color:var(--faint)">Encargos</div><div id="tasks"></div></div>
+  </aside>
+
+  <div id="coreBox"><canvas id="core"></canvas><div id="coreLabel" class="label">En espera</div><div id="action"></div></div>
+
+  <section id="chat"></section>
+  <div id="input" class="glass">
+    <span id="inputText" class="ph">Escribe o pulsa el micrófono…</span>
+    <span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+    <span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+
+  <div id="caption"></div>
+
+  <div class="card" id="intro"><div>
+    <div class="t1">TARS</div>
+    <div class="t2">Un hub para tus agentes</div>
+    <div class="t3">Agentes personales y agentes de código, desde una sola conversación</div>
+  </div></div>
+
+  <div class="card" id="outro"><div>
+    <h2>Lo que hay por debajo</h2>
+    <div class="sub">Una conversación, un orquestador y tantos sistemas de agentes como quieras conectar</div>
+    <div class="arch">
+      <div class="box" data-o="0"><div class="label">Tú</div><div class="h">Voz o texto</div><div class="p">Desde una interfaz propia, en el navegador</div></div>
+      <div class="arrow" data-o="1"></div>
+      <div class="box main" data-o="2"><div class="label">Orquestador</div><div class="h">TARS</div><div class="p">Entiende el encargo, decide a quién delegarlo y aplica sus reglas y un control de seguridad antes de cada acción</div></div>
+      <div class="arrow" data-o="3"></div>
+      <div class="stack" data-o="4">
+        <div class="box"><div class="h">Asistente personal</div><div class="tags"><span>Correo</span><span>Calendario</span><span>Reuniones</span></div></div>
+        <div class="box"><div class="h">Agentes de código</div><div class="tags"><span>Planifica</span><span>Programa</span><span>Tests</span><span>Revisión</span></div></div>
+        <div class="box" style="border-style:dashed"><div class="h" style="color:var(--dim)">+ El siguiente sistema</div></div>
+      </div>
+    </div>
+    <div class="foot" data-o="5"><span class="pill"><span class="dot"></span>Corre en local</span><span class="pill">Diseño propio</span><span class="pill">Claude Agent SDK</span></div>
+  </div></div>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- script (seconds)
+const DURATION = 30;
+const Q1 = "¿Qué tengo hoy?";
+const A1 = [
+  "Buenos días. Esto es lo de hoy:",
+  "- **10:00** · Revisión de producto (30 min)",
+  "- **13:30** · Comida con Laura",
+  "- **17:00** · Llamada con el equipo de diseño",
+  "Tienes **3 correos** por responder; el de facturación es urgente. ¿Te preparo un borrador?",
+];
+const Q2 = "Añade modo oscuro a la web del portfolio y abre una PR";
+const A2 = [
+  "Listo. He abierto la **PR #42 · Modo oscuro**:",
+  "- Respeta la preferencia del sistema y recuerda tu elección",
+  "- 24 tests en verde · revisión sin bloqueos",
+  "Queda pendiente de tu aprobación para fusionar.",
+];
+const T = {
+  introOut: [1.4, 2.0],
+  cap1: [2.2, 11.7], type1: [2.6, 3.6], send1: 4.0,
+  del1: 4.6, correo: 5.2, calendario: 6.1, reuniones: 7.0, fin1: 7.9, ans1: [8.0, 11.0],
+  cap2: [12.0, 22.3], type2: [12.4, 14.0], send2: 14.3,
+  del2: 14.9, planifica: 15.5, programa: 16.4, tests: 17.3, revision: 18.2, fin2: 19.1, ans2: [19.2, 21.8],
+  cap3: [22.3, 24.6],
+  outro: [24.3, 24.9], end: [29.4, 30],
+};
+const ACTION = [
+  [T.del1, "TARS · delega en Asistente personal"],
+  [T.correo, "Asistente personal · lee el correo · 3 piden respuesta"],
+  [T.calendario, "Asistente personal · revisa el calendario · 4 eventos hoy"],
+  [T.reuniones, "Asistente personal · lee las notas · reunión del martes"],
+  [T.fin1, ""],
+  [T.del2, "TARS · delega en Agentes de código"],
+  [T.planifica, "Agentes de código · planifica · 3 pasos"],
+  [T.programa, "Agentes de código · programa · theme.css, Header.tsx"],
+  [T.tests, "Agentes de código · tests · 24/24 en verde"],
+  [T.revision, "Agentes de código · revisión · sin bloqueos"],
+  [T.fin2, ""],
+];
+const CAPTIONS = [
+  [T.cap1, "1", "Agentes personales: correo, calendario y reuniones"],
+  [T.cap2, "2", "Agentes de código: planifican, programan, prueban y revisan"],
+  [T.cap3, "3", "Todo pasa por TARS: un solo asistente, con sus reglas"],
+];
+// flow: which node is lit when (system runs between delegate and finish)
+const RUNS = { personal: [T.del1, T.fin1], codigo: [T.del2, T.fin2] };
+const LEAF_AT = { correo: T.correo, calendario: T.calendario, reuniones: T.reuniones, planifica: T.planifica, programa: T.programa, tests: T.tests, revision: T.revision };
+const LEAF_SYS = { correo: "personal", calendario: "personal", reuniones: "personal", planifica: "codigo", programa: "codigo", tests: "codigo", revision: "codigo" };
+const LEAF_ON = 1.0;
+
+// ---------------------------------------------------------------- helpers
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const ramp = (t, a, b) => smooth((t - a) / (b - a));
+const inSpan = (t, [a, b], fade = 0.4) => Math.min(ramp(t, a, a + fade), 1 - ramp(t, b - fade, b));
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+function mdBlock(lines, caret) {
+  let html = "", list = false;
+  lines.forEach((l, i) => {
+    const li = l.startsWith("- ");
+    if (li && !list) { html += "<ul>"; list = true; }
+    if (!li && list) { html += "</ul>"; list = false; }
+    const c = caret && i === lines.length - 1 ? ' class="caret"' : "";
+    html += li ? `<li${c}>${md(l.slice(2))}</li>` : `<p${c}>${md(l)}</p>`;
+  });
+  return html + (list ? "</ul>" : "");
+}
+// Reveal `lines` up to fraction k of their characters (whole **bold** tokens never split).
+function partial(lines, k) {
+  const total = lines.reduce((n, l) => n + l.length, 0);
+  let left = Math.floor(total * clamp(k)), out = [];
+  for (const l of lines) {
+    if (left <= 0) break;
+    let cut = l.slice(0, left);
+    if ((cut.match(/\*\*/g) || []).length % 2) cut = cut.replace(/\*\*([^*]*)$/, "$1");
+    out.push(cut); left -= l.length;
+  }
+  return out;
+}
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+// ---------------------------------------------------------------- core (port of the HUD's Canvas core)
+const FLOW = [255, 181, 71];
+const PALETTE = {
+  idle: { main: [64, 224, 208], glow: 0.35, spin: 0.12, jitter: 0.02 },
+  listening: { main: [109, 255, 168], glow: 0.7, spin: 0.25, jitter: 0.05 },
+  thinking: { main: [255, 181, 71], glow: 0.6, spin: 0.9, jitter: 0.04 },
+  speaking: { main: [138, 247, 255], glow: 0.8, spin: 0.35, jitter: 0.12 },
+};
+const ICON = {
+  personal: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  codigo: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
+  correo: "M3 6h18v12H3zM3 6l9 7 9-7",
+  calendario: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",
+  reuniones: "M3 5h12v9H8l-5 4zM18 9h3v10l-3-2h-6v-3",
+  planifica: "M10 6h10M10 12h10M10 18h10M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18h3",
+  programa: "M4 4h16v16H4zM8 10l2 2-2 2M12 14h4",
+  tests: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9",
+  revision: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+};
+const NAME = { personal: "Asistente personal", codigo: "Agentes de código", correo: "Correo", calendario: "Calendario", reuniones: "Reuniones", planifica: "Planifica", programa: "Programa", tests: "Tests", revision: "Revisión" };
+const ICONS = Object.fromEntries(Object.entries(ICON).map(([k, d]) => [k, new Path2D(d)]));
+const SYSTEMS = ["personal", "codigo"];
+const LEAVES = Object.keys(LEAF_AT);
+const LEAF_ANGLE = { correo: 145, calendario: 180, reuniones: 215, planifica: -48, programa: -16, tests: 16, revision: 48 };
+
+const canvas = $("#core"), ctx = canvas.getContext("2d");
+const N = 340, pts = [], golden = Math.PI * (3 - Math.sqrt(5));
+for (let i = 0; i < N; i++) {
+  const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = golden * i;
+  pts.push([Math.cos(th) * r, y, Math.sin(th) * r, rand() * Math.PI * 2]);
+}
+const C = { col: PALETTE.idle.main.slice(), glow: .35, spin: .12, jitter: .02, level: 0, levelT: 0, rot: 0, ringRot: 0, ripples: [], flowK: 0, vis: {}, last: null };
+const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+let DPR = 1;
+function sizeCanvas() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * DPR) || canvas.height !== Math.round(h * DPR)) { canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR); }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+const qp = (p0, c, p1, u) => [(1 - u) * (1 - u) * p0[0] + 2 * (1 - u) * u * c[0] + u * u * p1[0], (1 - u) * (1 - u) * p0[1] + 2 * (1 - u) * u * c[1] + u * u * p1[1]];
+
+function drawCore(t, state, states) {
+  const dt = C.last == null ? 1 / 30 : clamp(t - C.last, 0, 0.05);
+  C.last = t;
+  const p = PALETTE[state], k = 1 - Math.pow(0.02, dt);
+  C.col = C.col.map((v, i) => lerp(v, p.main[i], k));
+  C.glow = lerp(C.glow, p.glow, k); C.spin = lerp(C.spin, p.spin, k); C.jitter = lerp(C.jitter, p.jitter, k);
+  C.level = lerp(C.level, C.levelT, 1 - Math.pow(0.0005, dt));
+  C.levelT *= Math.pow(0.15, dt);
+  if (state === "speaking" && rand() < dt * 6) C.levelT = Math.max(C.levelT, 0.35 + rand() * 0.5);
+  C.rot += dt * C.spin; C.ringRot += dt * (0.2 + C.spin * 0.8);
+  const { col, glow, level, jitter } = C;
+
+  sizeCanvas();
+  const w = canvas.clientWidth, h = canvas.clientHeight, cx = w / 2, cy = h / 2 - 20;
+  const R0 = Math.min(w, h) * 0.22;
+  let anyActive = false;
+  for (const id in states) if (states[id] === "active") anyActive = true;
+  C.flowK = lerp(C.flowK, anyActive ? 1 : 0, 1 - Math.pow(0.0015, dt));
+  if (C.flowK < 0.002) C.flowK = 0;
+  const ease = smooth(C.flowK);
+  const ax = Math.max(60, Math.min(w / 2 - 54, R0 * 3.3)), ay = Math.max(50, Math.min(h / 2 - 20 - 60, R0 * 2.2));
+  const fit = Math.max(0.42, Math.min(0.72, (0.58 * ax - 20) / (1.8 * R0), (0.9 * ay - 20) / (1.8 * R0)));
+  const R = R0 * lerp(1, fit, ease);
+  ctx.clearRect(0, 0, w, h);
+
+  const g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 2.1);
+  g.addColorStop(0, rgba(col, 0.18 * glow + level * 0.15)); g.addColorStop(1, rgba(col, 0));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+  if ((state === "listening" || state === "speaking") && rand() < dt * (1.2 + level * 4)) C.ripples.push({ r: R * 1.05, a: 0.5 });
+  C.ripples = C.ripples.filter((rp) => rp.a > 0.01);
+  for (const rp of C.ripples) {
+    rp.r += dt * R * 0.9; rp.a *= Math.pow(0.25, dt);
+    ctx.strokeStyle = rgba(col, rp.a); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, rp.r, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  const cr = Math.cos(C.rot), sr = Math.sin(C.rot);
+  const tilt = 0.45 + Math.sin(t * 0.3) * 0.08, ct = Math.cos(tilt), st = Math.sin(tilt);
+  const swell = 1 + level * 0.18;
+  for (const [x0, y0, z0, ph] of pts) {
+    const n = 1 + Math.sin(t * 3 + ph) * jitter + Math.sin(t * 7 + ph * 2) * level * 0.08;
+    let x = x0 * cr - z0 * sr, z = x0 * sr + z0 * cr, y = y0;
+    const y2 = y * ct - z * st; z = y * st + z * ct; y = y2;
+    const s = R * 0.78 * n * swell, depth = (z + 1) / 2, size = 0.6 + depth * 1.6;
+    ctx.fillStyle = rgba(col, 0.15 + depth * 0.75);
+    ctx.fillRect(cx + x * s - size / 2, cy + y * s - size / 2, size, size);
+  }
+  const nucleus = R * (0.16 + level * 0.08);
+  const ng = ctx.createRadialGradient(cx, cy, 0, cx, cy, nucleus * 2.2);
+  ng.addColorStop(0, rgba([255, 255, 255], 0.9)); ng.addColorStop(0.35, rgba(col, 0.7)); ng.addColorStop(1, rgba(col, 0));
+  ctx.fillStyle = ng; ctx.beginPath(); ctx.arc(cx, cy, nucleus * 2.2, 0, Math.PI * 2); ctx.fill();
+
+  ctx.shadowColor = rgba(col, 0.8);
+  for (const ring of [{ r: 1.12, seg: 3, gap: .5, w: 2, dir: 1, a: .85 }, { r: 1.28, seg: 24, gap: .12, w: 1, dir: -.6, a: .45 }, { r: 1.42, seg: 5, gap: .9, w: 3, dir: .4, a: .6 }]) {
+    const step = (Math.PI * 2) / ring.seg;
+    ctx.strokeStyle = rgba(col, ring.a); ctx.lineWidth = ring.w; ctx.shadowBlur = 8 * glow;
+    for (let i = 0; i < ring.seg; i++) {
+      const a0 = i * step + C.ringRot * ring.dir;
+      ctx.beginPath(); ctx.arc(cx, cy, R * ring.r, a0, a0 + step * (1 - ring.gap)); ctx.stroke();
+    }
+  }
+  ctx.shadowBlur = 0;
+  if (state === "thinking") {
+    const a = t * 3.2;
+    ctx.strokeStyle = rgba(col, 0.9); ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.58, a, a + 0.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.58, a + Math.PI, a + Math.PI + 0.5); ctx.stroke();
+  }
+  for (let i = 0; i < 96; i++) {
+    const a = (i / 96) * Math.PI * 2 - C.ringRot * 0.15;
+    const wobble = Math.abs(Math.sin(i * 0.7 + t * 5)) * level;
+    const len = 3 + (i % 8 === 0 ? 5 : 0) + wobble * R * 0.35, r0 = R * 1.72;
+    ctx.strokeStyle = rgba(col, i % 8 === 0 ? 0.7 : 0.28 + wobble * 0.5); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * (r0 + len), cy + Math.sin(a) * (r0 + len)); ctx.stroke();
+  }
+  if (C.flowK > 0) drawFlow(t, dt, cx, cy, R, ax, ay, ease, states);
+}
+
+function drawFlow(t, dt, cx, cy, R, ax, ay, ease, states) {
+  const nr = Math.max(12, Math.min(18, Math.min(ax, ay) * 0.12));
+  const pos = {};
+  const place = (id, ang, k) => {
+    const x = cx + Math.cos(ang) * ax * k, y = cy + Math.sin(ang) * ay * k;
+    pos[id] = [cx + (x - cx) * ease, cy + (y - cy) * ease];
+  };
+  place("personal", Math.PI + Math.sin(t * 0.25) * 0.04, 0.6);
+  place("codigo", Math.sin(t * 0.25 + 1) * 0.04, 0.6);
+  LEAVES.forEach((id, i) => place(id, (LEAF_ANGLE[id] * Math.PI) / 180 + Math.sin(t * 0.3 + i) * 0.025, 1));
+  for (const id of [...SYSTEMS, ...LEAVES]) {
+    const target = states[id] === "active" ? 1 : states[id] === "done" ? 0.38 : 0;
+    C.vis[id] = lerp(C.vis[id] ?? 0, target, 1 - Math.pow(0.004, dt));
+  }
+  ctx.save(); ctx.lineWidth = 1; ctx.setLineDash([2, 7]);
+  for (const [k, dir] of [[0.6, 1], [1, -1]]) {
+    ctx.lineDashOffset = t * 12 * dir; ctx.strokeStyle = rgba(FLOW, 0.14 * ease);
+    ctx.beginPath(); ctx.ellipse(cx, cy, ax * k * ease, ay * k * ease, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+  const edge = (from, to, id, bend) => {
+    const a = C.vis[id] * ease;
+    if (a < 0.02) return;
+    const [x1, y1] = to; let x0, y0;
+    if (from) [x0, y0] = from;
+    else { const d = Math.hypot(x1 - cx, y1 - cy) || 1; x0 = cx + ((x1 - cx) / d) * R * 1.2; y0 = cy + ((y1 - cy) / d) * R * 1.2; }
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+    const p0 = [x0 + (dx / len) * (from ? nr + 3 : 0), y0 + (dy / len) * (from ? nr + 3 : 0)];
+    const p1 = [x1 - (dx / len) * (nr + 3), y1 - (dy / len) * (nr + 3)];
+    const c = [(p0[0] + p1[0]) / 2 - (dy / len) * len * bend, (p0[1] + p1[1]) / 2 + (dx / len) * len * bend];
+    const active = states[id] === "active";
+    ctx.strokeStyle = rgba(FLOW, a * (active ? 0.75 : 0.35)); ctx.lineWidth = active ? 1.4 : 1;
+    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.quadraticCurveTo(c[0], c[1], p1[0], p1[1]); ctx.stroke();
+    if (active) {
+      ctx.shadowColor = rgba(FLOW, 0.9); ctx.shadowBlur = 8;
+      for (let j = 0; j < 2; j++) {
+        const u = (t * 0.85 + j * 0.5 + (id.length % 3) * 0.17) % 1;
+        const [px, py] = qp(p0, c, p1, u);
+        ctx.fillStyle = rgba(FLOW, a * Math.sin(u * Math.PI));
+        ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+    }
+  };
+  for (const id of SYSTEMS) edge(null, pos[id], id, 0.12);
+  for (const id of LEAVES) edge(pos[LEAF_SYS[id]], pos[id], id, 0.18);
+  for (const id of [...SYSTEMS, ...LEAVES]) {
+    const a = C.vis[id] * ease;
+    if (a < 0.02) continue;
+    const [x, y] = pos[id], active = states[id] === "active";
+    const pulse = active ? 0.5 + 0.5 * Math.sin(t * 4 + id.length) : 0.5;
+    if (active) {
+      const g = ctx.createRadialGradient(x, y, nr * 0.4, x, y, nr * 2.6);
+      g.addColorStop(0, rgba(FLOW, (0.22 + pulse * 0.12) * a)); g.addColorStop(1, rgba(FLOW, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, nr * 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = `rgba(6, 12, 18, ${0.75 * a})`; ctx.beginPath(); ctx.arc(x, y, nr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = rgba(FLOW, a * (active ? 0.95 : 0.55)); ctx.lineWidth = active ? 1.5 : 1;
+    ctx.shadowColor = rgba(FLOW, 0.8); ctx.shadowBlur = active ? 10 : 0;
+    ctx.beginPath(); ctx.arc(x, y, nr, 0, Math.PI * 2); ctx.stroke();
+    if (active) {
+      const spinA = t * 1.6 * (id.length % 2 ? 1 : -1);
+      ctx.lineWidth = 1.2; ctx.strokeStyle = rgba(FLOW, 0.8 * a);
+      for (let s = 0; s < 3; s++) { const a0 = spinA + (s * Math.PI * 2) / 3; ctx.beginPath(); ctx.arc(x, y, nr + 5, a0, a0 + 1.1); ctx.stroke(); }
+    }
+    ctx.shadowBlur = 0;
+    const s = nr * 1.05;
+    ctx.save(); ctx.translate(x - s / 2, y - s / 2); ctx.scale(s / 24, s / 24);
+    ctx.strokeStyle = rgba(active ? [255, 226, 170] : FLOW, a); ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.stroke(ICONS[id]); ctx.restore();
+    // name under the node (the real HUD shows it on hover; the video shows it always)
+    ctx.font = "600 10px 'General Sans', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillStyle = rgba(active ? [255, 226, 170] : FLOW, a * 0.9);
+    // systems go unlabelled: the side panel and the action line already name them, and the label would meet a leaf's
+    if (!SYSTEMS.includes(id)) ctx.fillText(NAME[id].toUpperCase(), x, y + nr + (active ? 10 : 6));
+  }
+}
+
+// ---------------------------------------------------------------- layout and DOM per frame
+const W = 1280, H = 720, SYS_W = 252, CHAT_W = 470, M = 24;
+const chat = $("#chat"), inputText = $("#inputText"), input = $("#input"), coreBox = $("#coreBox");
+let lastChat = "", lastTasks = "";
+
+function render(t) {
+  // core state
+  const inRun = (r) => t >= r[0] && t < r[1];
+  let state = "idle";
+  if ((t >= T.send1 && t < T.send1 + 0.5) || (t >= T.send2 && t < T.send2 + 0.5)) state = "listening";
+  else if ((t >= T.send1 + 0.5 && t < T.ans1[0]) || (t >= T.send2 + 0.5 && t < T.ans2[0])) state = "thinking";
+  else if (inRun(T.ans1) || inRun(T.ans2)) state = "speaking";
+
+  const states = {};
+  for (const s of SYSTEMS) states[s] = inRun(RUNS[s]) ? "active" : t >= RUNS[s][1] && t < RUNS[s][1] + 6 ? "done" : "idle";
+  for (const l of LEAVES) {
+    const at = LEAF_AT[l], sys = LEAF_SYS[l];
+    states[l] = t >= at && t < at + LEAF_ON ? "active" : t >= at && t < RUNS[sys][1] + 6 ? "done" : "idle";
+  }
+
+  // split: core centred in the free space, then makes room for the chat
+  const sp = ramp(t, T.send1, T.send1 + 0.7);
+  const freeL = M + SYS_W + 20, freeR = W - M;
+  const coreR = lerp(freeR, W - M - CHAT_W - 24, sp);
+  coreBox.style.left = freeL + "px"; coreBox.style.width = (coreR - freeL) + "px";
+  chat.style.opacity = sp; chat.style.transform = `translateX(${(1 - sp) * 48}px)`;
+  const inL = lerp(freeL + (coreR - freeL) / 2 - 300, W - M - CHAT_W, sp), inW = lerp(600, CHAT_W, sp);
+  input.style.left = inL + "px"; input.style.width = inW + "px"; input.style.top = (H - M - 52) + "px";
+
+  drawCore(t, state, states);
+  const lab = $("#coreLabel");
+  lab.textContent = { idle: "En espera", listening: "Escuchando", thinking: "Pensando", speaking: "Respondiendo" }[state];
+  lab.style.color = state === "thinking" ? "var(--amber)" : state === "idle" ? "var(--faint)" : "var(--cyan)";
+  lab.style.top = (coreBox.clientHeight - 150) + "px";
+  const act = $("#action");
+  act.style.top = (coreBox.clientHeight - 124) + "px";
+  let at = "", atT = -1;
+  for (const [s, txt] of ACTION) if (t >= s) { at = txt; atT = s; }
+  act.textContent = at; act.style.opacity = at ? ramp(t, atT, atT + 0.25) : 0;
+
+  // input: placeholder, typing, sent
+  const typed = (q, [a, b]) => q.slice(0, Math.round(q.length * clamp((t - a) / (b - a))));
+  let txt = "";
+  if (t >= T.type1[0] && t < T.send1) txt = typed(Q1, T.type1);
+  else if (t >= T.type2[0] && t < T.send2) txt = typed(Q2, T.type2);
+  inputText.className = txt ? "" : "ph";
+  inputText.textContent = txt ? txt + (Math.floor(t * 2.2) % 2 ? "" : "▍") : "Escribe o pulsa el micrófono…";
+  $(".send").style.opacity = txt ? 1 : 0.35;
+
+  // chat
+  let html = "";
+  if (t >= T.send1) html += `<div class="msg user">${esc(Q1)}</div>`;
+  if (t >= T.ans1[0]) { const k = (t - T.ans1[0]) / (T.ans1[1] - T.ans1[0]); html += `<div class="msg tars"><div class="label who">TARS</div>${mdBlock(partial(A1, k), k < 1)}</div>`; }
+  else if (t >= T.send1 + 0.7) html += `<div class="msg tars"><div class="label who">TARS</div><p class="caret" style="color:var(--dim)">Consultando al asistente personal</p></div>`;
+  if (t >= T.send2) html += `<div class="msg user">${esc(Q2)}</div>`;
+  if (t >= T.ans2[0]) { const k = (t - T.ans2[0]) / (T.ans2[1] - T.ans2[0]); html += `<div class="msg tars"><div class="label who">TARS</div>${mdBlock(partial(A2, k), k < 1)}</div>`; }
+  else if (t >= T.send2 + 0.7) html += `<div class="msg tars"><div class="label who">TARS</div><p class="caret" style="color:var(--dim)">Encargado a los agentes de código</p></div>`;
+  if (html !== lastChat) { chat.innerHTML = html; lastChat = html; }
+
+  // systems panel
+  for (const s of SYSTEMS) {
+    const el = $("#sys-" + s), st = el.querySelector(".sys-state");
+    const run = states[s] === "active", done = states[s] === "done" || t >= RUNS[s][1];
+    st.textContent = run ? "Trabajando…" : done ? "Listo" : "En espera";
+    st.style.color = run ? "var(--amber)" : done ? "var(--ok)" : "var(--faint)";
+    el.style.borderColor = run ? "rgba(245,177,76,.45)" : "";
+    el.style.boxShadow = run ? "0 0 28px rgba(245,177,76,.12), inset 0 1px 0 rgba(255,255,255,.06)" : "";
+    el.querySelector(".sys-ic").style.color = run ? "var(--amber)" : "var(--teal)";
+  }
+  document.querySelectorAll(".chip").forEach((c) => {
+    const l = c.dataset.leaf, on = states[l] === "active", done = t >= LEAF_AT[l];
+    c.style.color = on ? "#1a1205" : done ? "var(--fg)" : "";
+    c.style.background = on ? "var(--amber)" : "";
+    c.style.borderColor = on ? "var(--amber)" : done ? "rgba(63,217,201,.35)" : "";
+  });
+  const tasks = [];
+  if (t >= T.del1) tasks.push([t >= T.fin1, "Resumen del día"]);
+  if (t >= T.del2) tasks.push([t >= T.fin2, "PR #42 · Modo oscuro"]);
+  const th = tasks.map(([d, n]) => `<div class="task"><span class="dot" style="${d ? "" : "background:var(--amber);box-shadow:0 0 8px var(--amber)"}"></span>${n}<span style="margin-left:auto;color:${d ? "var(--ok)" : "var(--amber)"}">${d ? "listo" : "en curso"}</span></div>`).join("")
+    || `<div class="task" style="color:var(--faint)">Nada en curso</div>`;
+  if (th !== lastTasks) { $("#tasks").innerHTML = th; lastTasks = th; }
+
+  // captions
+  const cap = $("#caption");
+  let co = 0;
+  for (const [span, n, text] of CAPTIONS) { const o = inSpan(t, span); if (o > 0) { co = o; if (cap.dataset.n !== n) { cap.innerHTML = `<b>${n}</b>${text}`; cap.dataset.n = n; } } }
+  cap.style.opacity = co; cap.style.transform = `translateX(-50%) translateY(${(1 - co) * -8}px)`;
+  cap.style.left = (freeL + (coreR - freeL) / 2) + "px";
+
+  // intro / outro cards
+  const io = 1 - ramp(t, ...T.introOut);
+  $("#intro").style.opacity = io; $("#intro").style.visibility = io > 0 ? "visible" : "hidden";
+  const oo = ramp(t, ...T.outro) * (1 - ramp(t, ...T.end));
+  $("#outro").style.opacity = oo; $("#outro").style.visibility = oo > 0 ? "visible" : "hidden";
+  document.querySelectorAll("#outro [data-o]").forEach((el) => {
+    const k = ramp(t, T.outro[0] + 0.3 + el.dataset.o * 0.25, T.outro[0] + 0.8 + el.dataset.o * 0.25);
+    el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 10}px)`;
+  });
+  // a blank fade at the very end makes the loop seamless
+  $("#stage").style.filter = t < 0.4 ? `brightness(${t / 0.4})` : "";
+}
+
+// ---------------------------------------------------------------- fit to window, play or record
+function fit() {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  $("#stage").style.transform = `translate(-50%, -50%) scale(${s})`;
+  $("#stage").style.transformOrigin = "50% 50%";
+  DPR = Math.min(2, (devicePixelRatio || 1) * s);
+}
+addEventListener("resize", fit); fit();
+
+const REC = new URLSearchParams(location.search).has("rec");
+window.demo = { DURATION, render: (t) => { render(t); return document.fonts.ready; } };
+if (!REC) {
+  let start = performance.now();
+  const loop = (now) => { let t = (now - start) / 1000; if (t >= DURATION) { start = now; t = 0; C.last = null; } render(t); requestAnimationFrame(loop); };
+  document.fonts.ready.then(() => requestAnimationFrame(loop));
+}
+</script>
+</body>
+</html>

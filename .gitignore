@@ -1,0 +1,8 @@
+# Media stays out of git (large, and the source of truth is this folder). Back it up separately.
+*.mp4
+*.mov
+*.mp3
+*.wav
+__pycache__/
+*.pyc
+node_modules/

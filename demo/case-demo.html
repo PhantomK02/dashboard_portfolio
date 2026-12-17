@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE · Promo v4 (Clear Story + Zero Overlaps)</title>
+<!-- High-contrast, zero-overlap, 3D-perspective spring-physics promo for CASE.
+     Deterministic clock: window.render(t) for t in [0, 36.0]. Open with ?rec for 1920x1080 capture. -->
+<style>
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Clash Grotesk"; src: url("fonts/clash-grotesk-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Clash Grotesk"; src: url("fonts/clash-grotesk-600.woff2") format("woff2"); font-weight: 600; }
+
+:root {
+  --dark: #060b0e;
+  --ink: #091317;
+  --ink-dim: #465963;
+  --fg: #f4f9fc;
+  --dim: #a4bac6;
+  --teal: #3fd9c9;
+  --lime: #d8ff7a;
+  --coral: #ff5e5b;
+  --ok: #34d399;
+  --sans: "General Sans", "Segoe UI", system-ui, sans-serif;
+  --display: "Clash Grotesk", "General Sans", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: #020507; overflow: hidden; }
+body { font: 500 18px/1.4 var(--sans); color: var(--fg); -webkit-font-smoothing: antialiased; }
+
+#stage {
+  position: fixed; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform-origin: 0 0; overflow: hidden;
+  background: var(--dark);
+  perspective: 1450px;
+}
+
+.scene {
+  position: absolute; inset: 0;
+  display: none;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+.scene.on { display: block; }
+
+/* SOLID HIGH-CONTRAST CHROME COMPONENTS (never muddy over light backgrounds!) */
+.chrome-dark {
+  position: relative;
+  border-radius: 26px;
+  background: linear-gradient(155deg, #12202a 0%, #091218 55%, #060c10 100%);
+  color: var(--fg);
+  border: 1.5px solid rgba(255,255,255,0.24);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,0.38),
+    0 28px 70px rgba(0,0,0,0.52);
+  overflow: hidden;
+}
+
+.chrome-light {
+  position: relative;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #ffffff 0%, #f5f8fb 65%, #eaeff4 100%);
+  color: var(--ink);
+  border: 1.5px solid #ffffff;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    0 24px 60px rgba(9, 19, 23, 0.14),
+    0 4px 12px rgba(9, 19, 23, 0.06);
+  overflow: hidden;
+}
+
+.chrome-lime {
+  position: relative;
+  border-radius: 26px;
+  background: linear-gradient(155deg, #eaff9e 0%, #c8f75a 65%, #b2e83c 100%);
+  color: var(--ink);
+  border: 1.5px solid #ffffff;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.85),
+    0 24px 60px rgba(9, 19, 23, 0.16);
+  overflow: hidden;
+}
+
+.chrome-pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 11px 22px; border-radius: 999px;
+  background: linear-gradient(180deg, #1b2c36 0%, #0c161c 100%);
+  border: 1.5px solid rgba(255,255,255,0.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 10px 24px rgba(0,0,0,0.35);
+  font: 600 16px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase;
+  color: #f3f9fc;
+}
+
+.chrome-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 16px 30px; border-radius: 16px;
+  background: linear-gradient(180deg, #ecffa6 0%, #c8f75a 60%, #a5dc36 100%);
+  border: 1.5px solid #ffffff;
+  box-shadow: inset 0 2px 0 #ffffff, 0 12px 28px rgba(165, 220, 54, 0.35);
+  color: #081412; font: 600 21px/1 var(--sans);
+}
+
+.chrome-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 22px;
+  background: rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+.chrome-bar.light { background: #edf2f7; border-bottom: 1px solid rgba(9,19,23,0.08); }
+.win-dot { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,0.28); }
+.chrome-bar.light .win-dot { background: #c2ced8; }
+.win-url {
+  margin-left: 12px; padding: 5px 15px; border-radius: 999px;
+  background: rgba(0,0,0,0.35); font: 600 14px/1 var(--sans); color: var(--dim);
+}
+.chrome-bar.light .win-url { background: #ffffff; color: var(--ink-dim); }
+
+/* Clear top narrative header so ANY new viewer immediately knows what they are seeing */
+.story-bar {
+  position: absolute; left: 80px; right: 80px; top: 52px;
+  display: flex; align-items: center; justify-content: space-between;
+  z-index: 20;
+}
+.story-title {
+  margin: 0; font: 600 54px/1.05 var(--display); letter-spacing: -0.025em;
+}
+.step-tag {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 20px; border-radius: 999px;
+  font: 600 16px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase;
+}
+
+/* Bouncing word typography */
+.k-line { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.24em; }
+.k-word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; }
+.k-word { display: inline-block; will-change: transform, opacity; }
+
+/* Multiplayer Cursor */
+.cursor {
+  position: absolute; left: 0; top: 0; z-index: 80; pointer-events: none;
+  display: flex; align-items: flex-start; gap: 4px; will-change: transform;
+}
+.cursor svg { width: 32px; height: 32px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4)); }
+.cursor .ctag {
+  margin-top: 20px; margin-left: -4px; padding: 6px 15px; border-radius: 999px;
+  font: 600 15px/1 var(--sans); white-space: nowrap;
+  border: 1px solid rgba(255,255,255,0.6);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+/* =========================================================
+   SCENE 0 (0.0 - 4.5s): HOOK -> CHROMIUM CORE DIVE -> CASE INTRO
+   ========================================================= */
+#s0 { background: #050a0d; }
+#s0-core { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; will-change: transform, opacity, filter; }
+#s0-vignette { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, transparent 32%, rgba(4,9,12,0.82) 100%); }
+#s0-top { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); z-index: 10; }
+#s0-hook {
+  position: absolute; left: 100px; right: 100px; bottom: 74px; text-align: center; z-index: 10;
+  font: 600 50px/1.1 var(--display); letter-spacing: -0.02em;
+  text-shadow: 0 6px 32px rgba(0,0,0,0.95);
+}
+#s0-reveal {
+  position: absolute; inset: 0; z-index: 20;
+  background: radial-gradient(circle at 50% 45%, #12222c 0%, #050a0d 72%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; opacity: 0;
+}
+#s0-reveal .big {
+  font: 600 220px/0.88 var(--display); letter-spacing: -0.03em;
+  background: linear-gradient(180deg, #ffffff 0%, #d8e7f0 46%, #88a0b0 52%, #d8ff7a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+#s0-reveal .what {
+  margin-top: 26px; font: 600 44px/1.2 var(--display); color: #f4f9fc; max-width: 1180px;
+}
+#s0-reveal .what span { color: var(--lime); }
+
+/* =========================================================
+   SCENE 1 (4.5 - 8.0s): "NO ES UN CHATBOT, ES UN EQUIPO DE 12 AGENTES"
+   ========================================================= */
+#s1 { background: radial-gradient(ellipse at 50% 50%, #101e26 0%, #050a0d 78%); }
+#s1-3d {
+  position: absolute; left: 0; right: 0; top: 245px;
+  display: flex; flex-direction: column; gap: 24px;
+  transform-style: preserve-3d; will-change: transform;
+}
+.m-row { display: flex; align-items: center; gap: 20px; white-space: nowrap; will-change: transform; }
+.m-pill {
+  display: inline-flex; align-items: center;
+  padding: 20px 36px; border-radius: 999px;
+  background: linear-gradient(180deg, #1b2c36 0%, #0d171d 100%);
+  border: 1.5px solid rgba(255,255,255,0.26);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 14px 30px rgba(0,0,0,0.4);
+  font: 600 34px/1 var(--display); color: #f4f9fc; flex: none;
+}
+.m-pill.hi { background: linear-gradient(180deg, #ecffa6 0%, #c8f75a 65%); color: #081412; border-color: #fff; }
+.m-pill.chrome { background: linear-gradient(180deg, #ffffff 0%, #d3dfe8 52%, #eff6fa 100%); color: #081412; border-color: #fff; }
+#s1-sub {
+  position: absolute; left: 80px; right: 80px; bottom: 76px; text-align: center;
+  font: 500 32px/1.25 var(--sans); color: var(--dim);
+}
+#s1-sub strong { color: var(--lime); font-weight: 600; }
+
+/* =========================================================
+   SCENE 2 (8.0 - 13.0s): PASO 1 · TÚ PIDES UNA IDEA, EL PM ORGANIZA
+   ========================================================= */
+#s2 {
+  background:
+    radial-gradient(60rem 40rem at 50% 50%, rgba(63,217,201,0.14), transparent 68%),
+    linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px),
+    #060e13;
+  background-size: auto, 84px 84px, 84px 84px, auto;
+}
+#s2-world { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+
+/* =========================================================
+   SCENE 3 (13.0 - 16.0s): PASO 2 · INVESTIGADOR COMPARA CON FUENTES
+   ========================================================= */
+#s3 { background: #eef2f6; color: var(--ink); }
+#s3-bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0.65; }
+#s3-track { position: absolute; left: 80px; top: 196px; display: flex; gap: 32px; z-index: 10; will-change: transform; }
+.src-card { width: 550px; height: 640px; padding: 40px; display: flex; flex-direction: column; justify-content: space-between; flex: none; }
+
+/* =========================================================
+   SCENE 4 (16.0 - 19.5s): PASO 3 · REFUTADOR INTENTA ROMPER LA IDEA
+   (OWN DEDICATED SCENE -> ZERO Z-INDEX OVERLAP!)
+   ========================================================= */
+#s4 {
+  background: radial-gradient(circle at 50% 45%, #261015 0%, #080b0e 72%);
+  display: none;
+}
+#s4.on { display: flex; align-items: center; justify-content: center; }
+
+/* =========================================================
+   SCENE 5 (19.5 - 25.0s): PASO 4 · CONSTRUYE -> REVISA -> ENTREGA
+   ========================================================= */
+#s5 { background: #070d12; }
+.wf-bg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+.wf-bg.on { display: flex; }
+#s5-ribbon-wrap { position: absolute; left: 0; right: 0; top: 48%; transform: translateY(-50%); z-index: 30; }
+#s5-ribbon { display: flex; align-items: center; gap: 22px; padding-left: 720px; will-change: transform; }
+.wf-step {
+  padding: 18px 34px; border-radius: 16px;
+  background: #101c24; border: 1.5px solid rgba(255,255,255,0.22);
+  font: 600 24px/1 var(--display); letter-spacing: 0.08em; color: rgba(242,250,255,0.5); flex: none;
+}
+.wf-step.active {
+  background: linear-gradient(180deg, #ecffa6, #c8f75a);
+  color: #081412; border-color: #ffffff;
+  box-shadow: 0 18px 46px rgba(200,247,90,0.4);
+  transform: scale(1.1);
+}
+#s5-loupe {
+  position: absolute; bottom: 56px; width: 360px; height: 360px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #1c3140, #081118 70%);
+  border: 6px solid #e6f2fa;
+  box-shadow: 0 0 0 8px rgba(216,255,122,0.26), 0 28px 70px rgba(0,0,0,0.7);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+}
+
+/* =========================================================
+   SCENE 6 (25.0 - 30.0s): PASO 5 · TODO ORDENADO EN UNA SOLA CARPETA
+   ========================================================= */
+#s6 { background: #eef2f6; color: var(--ink); }
+#s6-bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0.55; }
+#s6-world { position: absolute; inset: 0; z-index: 10; transform-style: preserve-3d; will-change: transform; }
+.scale-grid {
+  position: absolute; left: 80px; right: 80px; top: 174px; bottom: 68px;
+  display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr);
+  gap: 24px;
+}
+.sc-tile { padding: 28px 30px; display: flex; flex-direction: column; justify-content: space-between; will-change: transform, opacity; }
+.sc-k { font: 600 14px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.72; }
+.sc-h { font: 600 32px/1.1 var(--display); letter-spacing: -0.02em; margin-top: 8px; }
+.sc-p { font: 500 19px/1.35 var(--sans); opacity: 0.82; margin-top: 8px; }
+
+/* =========================================================
+   SCENE 7 (30.0 - 33.0s): KINETIC SUMMARY PUNCH
+   ========================================================= */
+#s7 {
+  background: linear-gradient(145deg, #ebff9c 0%, #c8f75a 65%, #a8e238 100%);
+  color: var(--ink);
+}
+#s7.on { display: flex; align-items: center; justify-content: center; }
+#s7-wrap { font: 600 132px/0.98 var(--display); letter-spacing: -0.03em; text-align: center; will-change: transform; }
+
+/* =========================================================
+   SCENE 8 (33.0 - 36.0s): SIGNATURE LOCKUP
+   ========================================================= */
+#s8 { background: #050a0d; }
+#s8.on { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#s8-core { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0.48; will-change: transform; }
+#s8-lockup { position: relative; z-index: 10; }
+#s8-lockup h1 {
+  margin: 0; font: 600 225px/0.88 var(--display); letter-spacing: -0.03em;
+  background: linear-gradient(180deg, #ffffff 0%, #dce8f0 44%, #829aa9 52%, #d8ff7a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 24px 55px rgba(0,0,0,0.8));
+}
+#s8-lockup p { margin: 18px 0 0; font: 600 44px/1.15 var(--display); color: #f4f9fc; }
+
+/* Controls */
+#controls {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-radius: 999px;
+  background: rgba(8, 16, 22, 0.92); border: 1px solid rgba(255,255,255,0.28);
+  z-index: 999; font: 500 14px/1 var(--sans); color: var(--fg);
+}
+#controls button { background: var(--lime); color: var(--ink); border: 0; border-radius: 999px; padding: 7px 15px; font: 600 13px/1 var(--sans); cursor: pointer; }
+#controls input[type="range"] { width: 280px; accent-color: var(--lime); cursor: pointer; }
+body.rec #controls { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- SCENE 0 (0.0 - 4.5s): HOOK + CHROMIUM CORE DIVE -> CLEAR "WHAT IS CASE" -->
+  <section class="scene" id="s0">
+    <img id="s0-core" src="assets/chromium-core.jpg" alt="">
+    <div id="s0-vignette"></div>
+    <div id="s0-top"><span class="chrome-pill">● TARS · Nuevo núcleo Chromium</span></div>
+    <div id="s0-hook" class="k-line" data-words="¿Tus proyectos con IA acaban en chats sueltos?"></div>
+    <div id="s0-reveal">
+      <div class="big" id="s0-big">CASE</div>
+      <div class="what" id="s0-what">Un equipo de <span>12 agentes de IA</span> que planifica, construye y entrega tus proyectos en orden.</div>
+    </div>
+  </section>
+
+  <!-- SCENE 1 (4.5 - 8.0s): TEAM MARQUEE -->
+  <section class="scene" id="s1">
+    <div class="story-bar">
+      <h2 class="story-title k-line" id="s1-head" data-words="No es un chatbot. Es un equipo completo."></h2>
+      <span class="chrome-pill" style="color:var(--lime)">12 especialistas</span>
+    </div>
+    <div id="s1-3d">
+      <div class="m-row" id="mr0"></div>
+      <div class="m-row" id="mr1"></div>
+      <div class="m-row" id="mr2"></div>
+    </div>
+    <div id="s1-sub">Cada agente tiene un <strong>rol claro</strong> y trabaja sobre la misma carpeta del proyecto.</div>
+  </section>
+
+  <!-- SCENE 2 (8.0 - 13.0s): STEP 1 — USER REQUEST + PM ORGANIZES -->
+  <section class="scene" id="s2">
+    <div class="story-bar">
+      <h2 class="story-title k-line" id="s2-head" data-words="1. Pides una idea. El PM organiza el equipo."></h2>
+      <span class="step-tag" style="background:var(--lime);color:#081412">Paso 1 · Coordinación</span>
+    </div>
+    <div id="s2-world">
+      <div class="chrome-dark" id="s2-folder" style="position:absolute;left:80px;top:156px;width:580px">
+        <div class="chrome-bar"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-url">Carpeta del proyecto · Nova Shop</span></div>
+        <div style="padding:20px 24px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:14px;background:rgba(255,255,255,0.06)">
+            <span style="font:600 19px/1 var(--sans)">SHOP-012 · Alertas pedido</span>
+            <span id="s2-st" class="chrome-pill" style="padding:6px 13px;font-size:13px">Pendiente</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:14px;background:rgba(255,255,255,0.03)">
+            <span style="font:500 18px/1 var(--sans);color:var(--dim)">SHOP-011 · Checkout móvil</span>
+            <span class="chrome-pill" style="padding:6px 13px;font-size:13px;color:var(--ok)">Lista ✓</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chrome-dark" id="s2-repos" style="position:absolute;right:80px;top:156px;width:470px">
+        <div class="chrome-bar"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-url">Repositorios conectados</span></div>
+        <div style="padding:20px 24px;font:600 21px/1.75 var(--sans)">
+          <div><span style="color:var(--ok)">●</span> nova-shop-web <span style="color:var(--dim);font-weight:400">· main</span></div>
+          <div><span style="color:var(--ok)">●</span> nova-shop-api <span style="color:var(--dim);font-weight:400">· main</span></div>
+        </div>
+      </div>
+
+      <div class="chrome-light" id="s2-chat" style="position:absolute;left:350px;top:410px;width:1220px">
+        <div class="chrome-bar light"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-url">Chat con CASE · Coordinador (PM)</span></div>
+        <div style="padding:34px 44px 36px">
+          <div id="s2-typing" style="font:600 40px/1.22 var(--display);color:var(--ink);min-height:106px"></div>
+          <div id="s2-reply" style="margin-top:16px;padding:18px 24px;border-radius:16px;background:#e8f8f6;border:1.5px solid rgba(63,217,201,0.55);font:500 23px/1.35 var(--sans);color:#082c28;opacity:0">
+            <strong>[PM]</strong> Creo la tarea <strong>SHOP-012</strong> en el proyecto y asigno a <strong>Investigador</strong> y <strong>Refutador</strong>.
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:24px">
+            <span class="chrome-btn" id="s2-apply">Ejecutar plan ↵</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cursor" id="cur-pm">
+        <svg viewBox="0 0 28 28"><path d="M4 3l8 22 3.5-8.5L24 13z" fill="#d8ff7a" stroke="#081412" stroke-width="2"/></svg>
+        <span class="ctag" style="background:#d8ff7a;color:#081412">PM</span>
+      </div>
+      <div class="cursor" id="cur-res">
+        <svg viewBox="0 0 28 28"><path d="M4 3l8 22 3.5-8.5L24 13z" fill="#3fd9c9" stroke="#081412" stroke-width="2"/></svg>
+        <span class="ctag" style="background:#3fd9c9;color:#081412">Investigador</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3 (13.0 - 16.0s): STEP 2 — RESEARCHER WITH REAL SOURCES -->
+  <section class="scene" id="s3">
+    <img id="s3-bg" src="assets/chrome-editorial-bg.jpg" alt="">
+    <div class="story-bar">
+      <h2 class="story-title k-line" id="s3-head" data-words="2. Investigan opciones con fuentes reales"></h2>
+      <span class="step-tag" style="background:#091317;color:var(--lime)">Paso 2 · Investigador</span>
+    </div>
+    <div id="s3-track">
+      <div class="chrome-dark src-card" style="border-color:var(--teal)">
+        <div>
+          <span class="step-tag" style="background:var(--lime);color:#081412">Opción elegida ✓</span>
+          <div style="font:600 44px/1.08 var(--display);margin-top:26px;color:#ffffff">Conexión en directo</div>
+          <div style="font:400 23px/1.45 var(--sans);color:var(--dim);margin-top:16px">El cliente recibe el aviso al instante en su móvil sin saturar el servidor.</div>
+        </div>
+        <div>
+          <div style="font:600 84px/1 var(--display);color:var(--teal)">0.2s</div>
+          <div style="font:600 18px/1 var(--sans);color:var(--lime);margin-top:8px">3 fuentes verificadas · Guardado en CASE</div>
+        </div>
+      </div>
+      <div class="chrome-light src-card">
+        <div>
+          <span class="step-tag" style="background:#e2e8ef;color:var(--ink-dim)">Descartada</span>
+          <div style="font:600 44px/1.08 var(--display);margin-top:26px">Consulta periódica</div>
+          <div style="font:400 23px/1.45 var(--sans);color:var(--ink-dim);margin-top:16px">Retrasos de 30 segundos y sobrecarga innecesaria.</div>
+        </div>
+        <div style="font:600 84px/1 var(--display);color:#8e9fa9">30s</div>
+      </div>
+      <div class="chrome-light src-card">
+        <div>
+          <span class="step-tag" style="background:#e2e8ef;color:var(--ink-dim)">Descartada</span>
+          <div style="font:600 44px/1.08 var(--display);margin-top:26px">Solo email</div>
+          <div style="font:400 23px/1.45 var(--sans);color:var(--ink-dim);margin-top:16px">El cliente no lo abre a tiempo cuando llega el pedido.</div>
+        </div>
+        <div style="font:600 84px/1 var(--display);color:#8e9fa9">12m</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 4 (16.0 - 19.5s): STEP 3 — REFUTER STRESS-TESTS THE IDEA (DEDICATED SCENE!) -->
+  <section class="scene" id="s4">
+    <div class="story-bar">
+      <h2 class="story-title k-line" id="s4-head" data-words="3. Otro agente intenta romper la propuesta"></h2>
+      <span class="step-tag" style="background:var(--coral);color:#ffffff">Paso 3 · Refutador</span>
+    </div>
+    <div class="chrome-dark" id="s4-card" style="width:1280px;padding:54px 62px;margin-top:64px;border-color:rgba(255,94,91,0.8)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="step-tag" style="background:var(--coral);color:#fff">⚡ Prueba de estrés antes de construir</span>
+        <span id="s4-badge" class="step-tag" style="background:rgba(255,94,91,0.2);color:var(--coral)">Punto débil detectado</span>
+      </div>
+      <div style="font:600 50px/1.14 var(--display);margin-top:32px;color:#ffffff">
+        «¿Y si el cliente pierde cobertura en el metro? El aviso se pierde.»
+      </div>
+      <div id="s4-fix" style="margin-top:32px;padding:24px 30px;border-radius:18px;background:rgba(52,211,153,0.16);border:2px solid var(--ok);font:600 28px/1.3 var(--sans);color:var(--ok);opacity:0">
+        ✓ Corregido antes de programar: añadimos cola de reintentos automáticos.
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5 (19.5 - 25.0s): STEP 4 — BUILD -> REVIEW -> DELIVER -->
+  <section class="scene" id="s5">
+    <div class="wf-bg" id="s5-bg0" style="background:radial-gradient(circle at 50% 42%, #113038, #060b0f)">
+      <div class="story-bar">
+        <h2 class="story-title">4. Construyen y prueban automáticamente</h2>
+        <span class="step-tag" style="background:var(--teal);color:#081412">Desarrollador</span>
+      </div>
+      <div style="position:absolute;bottom:104px;display:flex;gap:32px">
+        <div class="chrome-dark" style="width:390px;padding:28px 34px;text-align:center">
+          <div style="font:600 15px/1 var(--sans);color:var(--dim);letter-spacing:0.14em">REPOSITORIO</div>
+          <div style="font:600 36px/1.2 var(--display);margin-top:10px">nova-shop-api</div>
+        </div>
+        <div class="chrome-dark" style="width:390px;padding:28px 34px;text-align:center;border-color:var(--ok)">
+          <div style="font:600 15px/1 var(--sans);color:var(--ok);letter-spacing:0.14em">PRUEBAS AUTOMÁTICAS</div>
+          <div id="s5-tests" style="font:600 52px/1.1 var(--display);margin-top:8px;color:var(--ok)">0 / 24</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wf-bg" id="s5-bg1" style="background:radial-gradient(circle at 50% 48%, #1a2338, #060a12)">
+      <div class="story-bar">
+        <h2 class="story-title">4. Revisión independiente con ojos frescos</h2>
+        <span class="step-tag" style="background:var(--lime);color:#081412">Revisor de código</span>
+      </div>
+      <div id="s5-loupe">
+        <div style="font:600 68px/1 var(--display);color:var(--ok)">0</div>
+        <div style="font:600 25px/1.1 var(--display)">Bloqueos detectados</div>
+        <div style="font:600 17px/1.2 var(--sans);color:var(--lime)">Seguridad y calidad OK ✓</div>
+      </div>
+    </div>
+
+    <div class="wf-bg" id="s5-bg2" style="background:radial-gradient(circle at 50% 45%, #113224, #060e0b)">
+      <div class="story-bar">
+        <h2 class="story-title">4. Entrega empaquetada y lista para aprobar</h2>
+        <span class="step-tag" style="background:var(--lime);color:#081412">Gestor de Git</span>
+      </div>
+      <div class="chrome-light" style="position:absolute;bottom:104px;width:980px;display:flex;align-items:center;justify-content:space-between;padding:34px 42px">
+        <div>
+          <div style="font:600 16px/1 var(--sans);color:#0b7a55;letter-spacing:0.1em;text-transform:uppercase">Entrega #48 · SHOP-012</div>
+          <div style="font:600 36px/1.15 var(--display);margin-top:8px">Alertas en tiempo real + reintentos</div>
+        </div>
+        <span class="chrome-btn">Aprobar entrega ✓</span>
+      </div>
+    </div>
+
+    <div id="s5-ribbon-wrap">
+      <div id="s5-ribbon">
+        <div class="wf-step">IDEA</div>
+        <div class="wf-step">INVESTIGA</div>
+        <div class="wf-step">REFUTA</div>
+        <div class="wf-step" id="wfs-0">CONSTRUYE</div>
+        <div class="wf-step" id="wfs-1">REVISA</div>
+        <div class="wf-step" id="wfs-2">ENTREGA</div>
+        <div class="wf-step">DOCUMENTA</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 6 (25.0 - 30.0s): STEP 5 — EVERYTHING ORGANIZED IN ONE CASE FOLDER -->
+  <section class="scene" id="s6">
+    <img id="s6-bg" src="assets/chrome-editorial-bg.jpg" alt="">
+    <div id="s6-world">
+      <div class="story-bar">
+        <h2 class="story-title k-line" id="s6-head" data-words="5. Y todo queda ordenado en una carpeta"></h2>
+        <span class="step-tag" style="background:#091317;color:var(--lime)">Carpeta CASE · Al día</span>
+      </div>
+      <div class="scale-grid">
+        <div class="chrome-dark sc-tile" id="sc0" style="border-color:var(--teal)">
+          <div class="sc-k" style="color:var(--teal)">Tareas · PM</div>
+          <div class="sc-h" style="color:#ffffff">SHOP-012 lista</div>
+          <div class="sc-p" style="color:var(--dim)">Estado en tiempo real</div>
+        </div>
+        <div class="chrome-light sc-tile" id="sc1">
+          <div class="sc-k">Diagramas</div>
+          <div class="sc-h">Flujo visual</div>
+          <div class="sc-p">Pedido → Aviso → Cliente</div>
+        </div>
+        <div class="chrome-light sc-tile" id="sc2">
+          <div class="sc-k">Ingesta</div>
+          <div class="sc-h">Audio → Notas</div>
+          <div class="sc-p">Reunión transcrita</div>
+        </div>
+        <div class="chrome-light sc-tile" id="sc3">
+          <div class="sc-k">Documentos</div>
+          <div class="sc-h">Informe PDF</div>
+          <div class="sc-p">Plantilla corporativa</div>
+        </div>
+        <div class="chrome-light sc-tile" id="sc4">
+          <div class="sc-k">Presentaciones</div>
+          <div class="sc-h">Slides HTML</div>
+          <div class="sc-p">Listas para presentar</div>
+        </div>
+        <div class="chrome-lime sc-tile" id="sc5">
+          <div class="sc-k">Revisor final</div>
+          <div class="sc-h">Aprobado ✓</div>
+          <div class="sc-p">Listo para cliente</div>
+        </div>
+        <div class="chrome-light sc-tile" id="sc6">
+          <div class="sc-k">Repositorios</div>
+          <div class="sc-h">PR #48 abierta</div>
+          <div class="sc-p">24/24 pruebas en verde</div>
+        </div>
+        <div class="chrome-dark sc-tile" id="sc7" style="border-color:var(--lime)">
+          <div class="sc-k" style="color:var(--lime)">Briefing · Cierre</div>
+          <div class="sc-h" style="color:#ffffff">Día cerrado</div>
+          <div class="sc-p" style="color:var(--dim)">0 bloqueos · Plan mañana</div>
+        </div>
+      </div>
+      <div class="cursor" id="cur-s6">
+        <svg viewBox="0 0 28 28"><path d="M4 3l8 22 3.5-8.5L24 13z" fill="#081412" stroke="#d8ff7a" stroke-width="2"/></svg>
+        <span class="ctag" style="background:#091317;color:var(--lime)">Briefing</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 7 (30.0 - 33.0s): KINETIC PUNCH -->
+  <section class="scene" id="s7">
+    <div id="s7-wrap"></div>
+  </section>
+
+  <!-- SCENE 8 (33.0 - 36.0s): SIGNATURE LOCKUP -->
+  <section class="scene" id="s8">
+    <img id="s8-core" src="assets/chromium-core.jpg" alt="">
+    <div id="s8-lockup">
+      <h1>CASE</h1>
+      <p>Tu equipo de agentes de IA, en orden.</p>
+      <div style="margin-top:26px"><span class="chrome-pill">Dentro del nuevo núcleo Chromium de TARS</span></div>
+    </div>
+  </section>
+</div>
+
+<div id="controls">
+  <button id="playBtn">Pausa</button>
+  <input id="scrub" type="range" min="0" max="30" step="0.033" value="0">
+  <span id="timeTxt">00.0s / 30.0s</span>
+</div>
+
+<script>
+"use strict";
+
+const DURATION = 30.0;
+window.DURATION = DURATION;
+
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOut = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+
+function spring(dt, freq = 14, damp = 7.2) {
+  if (dt <= 0) return 0;
+  return 1 - Math.exp(-damp * dt) * Math.cos(freq * dt);
+}
+
+// Build masked words for bouncing kinetic headlines
+document.querySelectorAll(".k-line").forEach((el) => {
+  const words = (el.dataset.words || "").split(" ");
+  el.innerHTML = words.map((w) => `<span class="k-word-mask"><span class="k-word">${w}</span></span>`).join("");
+});
+
+function animateWords(selector, dt, stagger = 0.05) {
+  const words = document.querySelectorAll(`${selector} .k-word`);
+  words.forEach((w, i) => {
+    const s = spring(dt - i * stagger, 16, 7.2);
+    w.style.transform = `translate3d(0, ${lerp(110, 0, s).toFixed(1)}%, 0) rotate(${lerp(5, 0, s).toFixed(2)}deg)`;
+    w.style.opacity = clamp((dt - i * stagger) * 10).toFixed(3);
+  });
+}
+
+// Populate 3-row chrome marquee
+const ROWS = [
+  [["PM · Coordinador", "hi"], ["Investigador", "chrome"], ["Refutador", ""], ["Desarrollador", ""], ["Revisor de código", "chrome"], ["Gestor de Git", "hi"]],
+  [["Diagramas", ""], ["Ingesta de audio", "chrome"], ["Documentos PDF", ""], ["Presentaciones HTML", "hi"], ["Revisor final", ""], ["Briefing diario", "chrome"]],
+  [["Carpeta CASE", "chrome"], ["Tareas en vivo", ""], ["Repositorios", "hi"], ["Informes con fuentes", ""], ["Cero caos", "chrome"], ["En local", ""]],
+];
+ROWS.forEach((items, r) => {
+  const el = $(`#mr${r}`);
+  [...items, ...items, ...items].forEach(([txt, cls]) => {
+    const p = document.createElement("span");
+    p.className = "m-pill " + cls;
+    p.textContent = txt;
+    el.appendChild(p);
+  });
+});
+
+function setActive(activeId) {
+  for (let i = 0; i <= 8; i++) {
+    const id = `#s${i}`;
+    $(id).classList.toggle("on", id === activeId);
+  }
+}
+
+function placeCursor(id, x, y, scale = 1) {
+  $(id).style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 80px) scale(${scale.toFixed(3)})`;
+}
+
+// ---------------------------------------------------------------- Master Render (30.0s, ZERO overlapping scenes!)
+function render(t) {
+  t = clamp(t, 0, DURATION);
+
+  if (t < 3.5) {
+    // SCENE 0 (0.0 - 3.5s): Hook -> Dive into Chromium Core -> Clear CASE reveal
+    setActive("#s0");
+    animateWords("#s0-hook", t - 0.05, 0.045);
+    const diveK = easeInOut(clamp((t - 1.35) / 0.65));
+    const core = $("#s0-core");
+    core.style.transform = `scale(${(1.02 + Math.pow(diveK, 2.2) * 5.2).toFixed(4)}) rotate(${(t * 5 + diveK * 24).toFixed(2)}deg)`;
+    core.style.filter = `brightness(${(1 + diveK * 0.7).toFixed(3)})`;
+
+    const hookOut = 1 - easeOut(clamp((t - 1.3) / 0.28));
+    $("#s0-top").style.opacity = hookOut.toFixed(3);
+    $("#s0-hook").style.opacity = hookOut.toFixed(3);
+
+    const revDt = t - 1.85;
+    const revIn = easeOut(clamp(revDt / 0.22));
+    $("#s0-reveal").style.opacity = revIn.toFixed(3);
+    const sBig = spring(revDt, 15, 6.5);
+    $("#s0-big").style.transform = `scale(${lerp(0.68, 1.0, sBig).toFixed(4)})`;
+    const sWhat = spring(revDt - 0.14, 14, 6.8);
+    $("#s0-what").style.opacity = clamp((revDt - 0.14) * 6).toFixed(3);
+    $("#s0-what").style.transform = `translateY(${lerp(34, 0, sWhat).toFixed(1)}px)`;
+
+  } else if (t < 6.5) {
+    // SCENE 1 (3.5 - 6.5s): 3D Tilted Marquee
+    setActive("#s1");
+    const lt = t - 3.5;
+    animateWords("#s1-head", lt, 0.04);
+    const rx = lerp(16, 5, easeOut(clamp(lt / 0.9))) + Math.sin(lt * 1.5) * 2;
+    const ry = lerp(-12, 4, easeInOut(clamp(lt / 2.9)));
+    $("#s1-3d").style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    $("#mr0").style.transform = `translate3d(${(-80 - lt * 330).toFixed(1)}px, 0, 0)`;
+    $("#mr1").style.transform = `translate3d(${(-940 + lt * 360).toFixed(1)}px, 0, 0)`;
+    $("#mr2").style.transform = `translate3d(${(-180 - lt * 300).toFixed(1)}px, 0, 0)`;
+
+  } else if (t < 11.0) {
+    // SCENE 2 (6.5 - 11.0s): Step 1 — User asks -> PM organizes
+    setActive("#s2");
+    const lt = t - 6.5;
+    animateWords("#s2-head", lt, 0.04);
+    const camRx = lerp(12, 2, easeOut(clamp(lt / 1.0)));
+    const camRy = lerp(8, -2, easeInOut(clamp(lt / 3.8)));
+    const camZ = lerp(-140, 20, easeOut(clamp(lt / 0.9))) + easeInOut(clamp((lt - 3.9) / 0.6)) * 220;
+    $("#s2-world").style.transform = `translate3d(0, 0, ${camZ.toFixed(1)}px) rotateX(${camRx.toFixed(2)}deg) rotateY(${camRy.toFixed(2)}deg)`;
+
+    const cS = spring(lt - 0.08, 14, 6.8);
+    $("#s2-chat").style.transform = `translate3d(0, ${lerp(68, 0, cS).toFixed(1)}px, 40px) scale(${lerp(0.9, 1, cS).toFixed(4)})`;
+
+    const promptStr = "«Queremos avisar al cliente en tiempo real cuando cambie su pedido»";
+    const chars = Math.floor(promptStr.length * clamp((lt - 0.12) / 1.5));
+    $("#s2-typing").textContent = promptStr.slice(0, chars) + (chars < promptStr.length ? "▍" : "");
+
+    const repS = spring(lt - 1.75, 14, 6.6);
+    $("#s2-reply").style.opacity = clamp((lt - 1.75) * 5).toFixed(3);
+    $("#s2-reply").style.transform = `translateY(${lerp(24, 0, repS).toFixed(1)}px)`;
+
+    const flipped = lt >= 1.65;
+    $("#s2-st").textContent = flipped ? "En curso" : "Pendiente";
+    $("#s2-st").style.color = flipped ? "var(--teal)" : "#f3f9fc";
+
+    const clickP = Math.sin(clamp((lt - 3.25) / 0.24) * Math.PI);
+    $("#s2-apply").style.transform = `scale(${(1 - clickP * 0.12).toFixed(3)})`;
+
+    placeCursor("#cur-pm", lerp(460, 1420, easeInOut(clamp((lt - 1.5) / 1.65))), lerp(240, 745, easeInOut(clamp((lt - 1.5) / 1.65))), 1 - clickP * 0.15);
+    placeCursor("#cur-res", lerp(1640, 1180, easeInOut(clamp(lt / 2.2))), lerp(260, 360, easeInOut(clamp(lt / 2.2))));
+
+  } else if (t < 13.5) {
+    // SCENE 3 (11.0 - 13.5s): Step 2 — Researcher with real sources
+    setActive("#s3");
+    const lt = t - 11.0;
+    animateWords("#s3-head", lt, 0.04);
+    const slideX = -easeInOut(clamp(lt / 2.4)) * 110;
+    const ry = lerp(8, -3, easeInOut(clamp(lt / 2.4)));
+    $("#s3-track").style.transform = `translate3d(${slideX.toFixed(1)}px, 0, 0) rotateY(${ry.toFixed(2)}deg)`;
+
+  } else if (t < 16.5) {
+    // SCENE 4 (13.5 - 16.5s): Step 3 — Refuter stress-tests the idea
+    setActive("#s4");
+    const lt = t - 13.5;
+    animateWords("#s4-head", lt, 0.04);
+    const rs = spring(lt, 16, 6.2);
+    $("#s4-card").style.transform = `scale(${lerp(0.78, 1.0, rs).toFixed(4)}) rotateX(${lerp(-14, 0, rs).toFixed(2)}deg)`;
+
+    const fixed = lt >= 1.45;
+    const fixS = spring(lt - 1.45, 15, 6.6);
+    $("#s4-fix").style.opacity = clamp((lt - 1.45) * 6).toFixed(3);
+    $("#s4-fix").style.transform = `translateY(${lerp(28, 0, fixS).toFixed(1)}px)`;
+    $("#s4-badge").textContent = fixed ? "Decisión blindada ✓" : "Punto débil detectado";
+    $("#s4-badge").style.background = fixed ? "rgba(52,211,153,0.22)" : "rgba(255,94,91,0.2)";
+    $("#s4-badge").style.color = fixed ? "var(--ok)" : "var(--coral)";
+    $("#s4-card").style.borderColor = fixed ? "var(--ok)" : "rgba(255,94,91,0.8)";
+
+  } else if (t < 21.0) {
+    // SCENE 5 (16.5 - 21.0s): Step 4 — Build -> Review -> Deliver (1.5s each)
+    setActive("#s5");
+    const lt = t - 16.5;
+    const idx = lt < 1.5 ? 0 : lt < 3.0 ? 1 : 2;
+    for (let i = 0; i < 3; i++) {
+      $(`#s5-bg${i}`).classList.toggle("on", i === idx);
+      $(`#wfs-${i}`).className = "wf-step" + (i === idx ? " active" : "");
+    }
+    const ribX = -650 - easeInOut(clamp(lt / 4.5)) * 540;
+    $("#s5-ribbon").style.transform = `translate3d(${ribX.toFixed(1)}px, 0, 0)`;
+    $("#s5-tests").textContent = `${Math.round(easeOut(clamp(lt / 1.2)) * 24)} / 24 ✓`;
+    const scanX = Math.sin((lt - 1.5) * 4.2) * 165;
+    $("#s5-loupe").style.transform = `translate3d(${scanX.toFixed(1)}px, 0, 0)`;
+
+  } else if (t < 25.0) {
+    // SCENE 6 (21.0 - 25.0s): Step 5 — Everything organized in one CASE folder
+    setActive("#s6");
+    const lt = t - 21.0;
+    animateWords("#s6-head", lt, 0.04);
+    const zK = easeInOut(clamp(lt / 1.5));
+    const scale = lerp(1.72, 1.0, zK);
+    const tx = lerp(360, 0, zK);
+    const ty = lerp(150, 0, zK);
+    $("#s6-world").style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+
+    for (let i = 0; i < 8; i++) {
+      const s = spring(lt - 0.08 - i * 0.22, 15, 6.6);
+      const el = $(`#sc${i}`);
+      el.style.opacity = clamp((lt - 0.08 - i * 0.22) * 6).toFixed(3);
+      el.style.transform = `translateY(${lerp(40, 0, s).toFixed(1)}px) scale(${lerp(0.9, 1, s).toFixed(4)})`;
+    }
+    placeCursor("#cur-s6", lerp(420, 1620, easeInOut(clamp((lt - 1.5) / 1.8))), lerp(420, 820, easeInOut(clamp((lt - 1.5) / 1.8))));
+
+  } else if (t < 27.5) {
+    // SCENE 7 (25.0 - 27.5s): Elastic Kinetic Punch
+    setActive("#s7");
+    const lt = t - 25.0;
+    const step = lt < 0.62 ? 0 : lt < 1.24 ? 1 : lt < 1.86 ? 2 : 3;
+    const subDt = lt - step * 0.62;
+    const s = spring(subDt, 18, 6.0);
+    const el = $("#s7-wrap");
+    el.style.transform = `scale(${lerp(0.76, 1.0, s).toFixed(4)}) translateY(${lerp(40, 0, s).toFixed(1)}px)`;
+    if (step === 0) el.innerHTML = `Añade <span style="text-decoration:underline;text-decoration-thickness:10px">orden</span>`;
+    else if (step === 1) el.innerHTML = `Añade <span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:left;margin-left:18px"><span>criterio</span><span style="opacity:.38">criterio</span></span>`;
+    else if (step === 2) el.innerHTML = `Añade <span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:left;margin-left:18px"><span>velocidad</span><span style="opacity:.38">velocidad</span></span>`;
+    else el.innerHTML = `De una idea al resultado<br>con <span style="background:#060b0e;color:#d8ff7a;padding:6px 32px;border-radius:24px">CASE</span>`;
+
+  } else {
+    // SCENE 8 (27.5 - 30.0s): Signature Lockup over 3D Chromium Core
+    setActive("#s8");
+    const lt = t - 27.5;
+    const fadeOut = 1 - easeInOut(clamp((t - 29.45) / 0.55));
+    $("#s8").style.opacity = fadeOut.toFixed(3);
+    $("#s8-core").style.transform = `scale(${lerp(1.2, 1.02, easeOut(clamp(lt / 1.8))).toFixed(4)}) rotate(${(-lt * 3.5).toFixed(2)}deg)`;
+    const s = spring(lt, 14, 6.5);
+    $("#s8-lockup").style.transform = `scale(${lerp(0.84, 1.0, s).toFixed(4)})`;
+  }
+}
+
+window.render = render;
+
+// Stage scaling & controls
+const isRec = new URLSearchParams(location.search).has("rec");
+if (isRec) document.body.classList.add("rec");
+function fitStage() {
+  const st = $("#stage");
+  if (isRec) { st.style.left = "0"; st.style.top = "0"; st.style.transform = "none"; return; }
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  st.style.transform = `scale(${s}) translate(-50%, -50%)`;
+}
+addEventListener("resize", fitStage);
+fitStage();
+
+if (isRec) {
+  render(0);
+} else {
+  let playing = true, cur = 0, lastTs = null;
+  const playBtn = $("#playBtn"), scrub = $("#scrub"), timeTxt = $("#timeTxt");
+  playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pausa" : "Play"; lastTs = null; };
+  scrub.oninput = () => { cur = parseFloat(scrub.value); render(cur); timeTxt.textContent = `${cur.toFixed(1).padStart(4,"0")}s / ${DURATION.toFixed(1)}s`; };
+  addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); playBtn.click(); } });
+  function loop(ts) {
+    if (lastTs != null && playing) {
+      cur = (cur + (ts - lastTs) / 1000) % DURATION;
+      scrub.value = cur.toFixed(3);
+      timeTxt.textContent = `${cur.toFixed(1).padStart(4,"0")}s / ${DURATION.toFixed(1)}s`;
+    }
+    lastTs = ts;
+    render(cur);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
